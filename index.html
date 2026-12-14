@@ -3412,7 +3412,7 @@
             --safe-bottom: env(safe-area-inset-bottom, 0px);
             --safe-start: env(safe-area-inset-right, 0px);
             --safe-end: env(safe-area-inset-left, 0px);
-            --bar-h: 65px;
+            --bar-h: 10px; /* no bottom bar anymore — just breathing room above the screen edge */
             /* Reserve under the bar for the home indicator. Dropped to 0 by
                body.bottom-inset-external when an outer shell (browser chrome or
                an app wrapper's own bottom bar) already holds the screen's bottom
@@ -3453,7 +3453,7 @@
         .content-area { min-height: 0; scroll-padding-block: 12px; }
         .container {
             padding-inline: max(16px, var(--safe-start)) max(16px, var(--safe-end));
-            padding-bottom: 20px;
+            padding-bottom: calc(20px + var(--bar-pad));
         }
         header { min-height: calc(57px + var(--safe-top)); padding: calc(10px + var(--safe-top)) 0 10px; }
         .masthead-lead { gap: 8px; }
@@ -3489,45 +3489,21 @@
         .stage .superset-wrapper .step-value { font-size: 1.12rem; }
         .stage .card-selectors { gap: 8px; }
         .empty-state { background: var(--surface-1); border: 1px solid var(--rule-soft); border-radius: var(--r-xl); }
-        .fitpro-tabs {
-            flex: none; position: relative; z-index: 100;
-            background: var(--surface-1); border-top: 1px solid var(--rule);
-            padding-inline: var(--safe-start) var(--safe-end);
-            padding-bottom: var(--bar-pad);
-        }
-        /* Set by the bottom-inset probe: the reserve under the bar is kept only
-           when the page itself reaches the screen's bottom edge. */
+        /* Set by the bottom-inset probe: the safe-area reserve under the
+           floating controls and scrolled content is kept only when the page
+           itself reaches the screen's bottom edge. */
         body.bottom-inset-external { --bar-pad: 0px; }
-        .fitpro-tabs-inner {
-            display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
-            gap: 2px; max-width: 520px; min-height: calc(var(--bar-h) - 1px);
-            margin: 0 auto; padding: 4px 6px;
-        }
-        .fitpro-tab {
-            appearance: none; min-width: 0; min-height: 44px; border: 0; background: transparent;
-            padding: 3px 1px; color: var(--ink-soft); font: 650 .73rem/1.15 var(--sans);
-            cursor: pointer; display: grid; place-content: center; justify-items: center; gap: 3px;
-            border-radius: 14px; transition: color .15s ease, background-color .15s ease;
-        }
-        .fitpro-tab :is([data-icon], [data-more-icon]) {
-            display: grid; place-items: center; width: 45px; height: 28px; border-radius: 100px;
-            transition: background-color .15s ease, transform .15s ease;
-        }
-        .fitpro-tab.active, .fitpro-tab[aria-expanded='true'] { color: var(--nav-ink); font-weight: 750; }
-        .fitpro-tab.active :is([data-icon], [data-more-icon]), .fitpro-tab[aria-expanded='true'] :is([data-icon], [data-more-icon]) { background: var(--nav-wash); }
-        .fitpro-tab:active :is([data-icon], [data-more-icon]) { transform: scale(.93); background: var(--surface-2); }
-        .fitpro-tab:focus-visible, .nav-drawer button:focus-visible { outline: 2px solid var(--nav-ink); outline-offset: -2px; }
-        body.signed-out .fitpro-tabs { visibility: hidden; }
+        .menu-trigger:focus-visible, .nav-drawer button:focus-visible { outline: 2px solid var(--nav-ink); outline-offset: -2px; }
         .nav-drawer, [dir='rtl'] .nav-drawer {
-            top: auto; inset-inline: 0; bottom: 0; width: 100%; max-width: 520px;
+            top: 0; bottom: auto; inset-inline: 0; width: 100%; max-width: 520px;
             max-height: 82vh; max-height: 82dvh; margin-inline: auto;
-            padding: 10px max(16px, var(--safe-start)) calc(14px + var(--bar-pad));
-            border: 1px solid var(--rule); border-bottom: 0; border-radius: 27px 27px 0 0;
-            transform: translateY(104%); visibility: hidden;
+            padding: calc(10px + var(--safe-top)) max(16px, var(--safe-start)) 10px;
+            border: 1px solid var(--rule); border-top: 0; border-radius: 0 0 27px 27px;
+            transform: translateY(-104%); visibility: hidden;
             transition: transform .26s var(--ease-out), visibility .26s;
         }
         body.drawer-open .nav-drawer, [dir='rtl'] body.drawer-open .nav-drawer { transform: translateY(0); visibility: visible; }
-        .nav-drawer .glass-sheet-handle { margin-bottom: 0; }
+        .nav-drawer .glass-sheet-handle { margin-top: 6px; margin-bottom: 0; }
         .nav-drawer-head { padding: 0 4px 6px; margin-bottom: 4px; }
         .nav-drawer-title { font: 750 1.35rem/1.2 var(--sans); letter-spacing: -.02em; }
         .drawer-close { width: 44px; height: 44px; }
@@ -3568,7 +3544,7 @@
             body:has(.coach-fab:not(.hidden)) .timer-card { inset-inline: max(12px, var(--safe-start)) auto; }
         }
         @media (prefers-reduced-motion: reduce) {
-            .fitpro-tab, .fitpro-tab :is([data-icon], [data-more-icon]), .nav-drawer { transition: none; }
+            .menu-trigger, .menu-trigger span, .nav-drawer { transition: none; }
         }
         .nav-drawer, [dir='rtl'] .nav-drawer {
             transition: transform .26s var(--ease-out), visibility 0s linear .26s;
@@ -3801,6 +3777,7 @@
                 <!-- Persistent Top Header -->
                 <header>
                     <div class="masthead-lead">
+                        <button type="button" class="menu-trigger" id="fitpro-more" aria-haspopup="dialog" aria-controls="nav-drawer" aria-expanded="false" aria-label="תפריט ניווט" onclick="toggleNavDrawer()"><span></span><span></span><span></span></button>
                         <span class="fitpro-mark" aria-hidden="true"><span data-icon="dumbbell" data-icon-size="18"></span></span>
                         <h1 dir="ltr">FitPro</h1>
                     </div>
@@ -4037,15 +4014,6 @@
                 </div>
             </div>
         </section>
-        <nav class="fitpro-tabs" aria-label="ניווט ראשי">
-            <div class="fitpro-tabs-inner">
-                <button type="button" class="fitpro-tab active" data-tab-id="view-workout" aria-current="page" onclick="switchTab('view-workout')"><span data-icon="dumbbell" data-icon-size="22"></span>אימון</button>
-                <button type="button" class="fitpro-tab" data-tab-id="view-history" onclick="switchTab('view-history')"><span data-icon="book" data-icon-size="22"></span>יומן</button>
-                <button type="button" class="fitpro-tab" data-tab-id="view-progress" onclick="switchTab('view-progress')"><span data-icon="trendingUp" data-icon-size="22"></span>התקדמות</button>
-                <button type="button" class="fitpro-tab" data-tab-id="view-add" onclick="switchTab('view-add')"><span data-icon="plus" data-icon-size="22"></span>הוספה</button>
-                <button type="button" class="fitpro-tab" id="fitpro-more" aria-haspopup="dialog" aria-controls="nav-drawer" aria-expanded="false" onclick="toggleNavDrawer()"><span aria-hidden="true" style="display:grid;place-items:center;width:45px;height:28px;border-radius:100px;" data-more-icon><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></span>עוד</button>
-            </div>
-        </nav>
     </div>
 
     <!-- WORKOUT PICKER SHEET -->
@@ -4093,16 +4061,20 @@
         </div>
     </div>
 
-    <!-- MORE MENU -->
+    <!-- NAVIGATION MENU -->
     <div class="nav-scrim" id="nav-scrim" onclick="closeNavDrawer()"></div>
     <aside class="nav-drawer" id="nav-drawer" role="dialog" aria-modal="true" aria-labelledby="fitpro-more-title" inert>
-        <div class="glass-sheet-handle" aria-hidden="true"></div>
         <div class="nav-drawer-head">
-            <span class="nav-drawer-title" id="fitpro-more-title">עוד</span>
+            <span class="nav-drawer-title" id="fitpro-more-title">תפריט</span>
             <button type="button" class="drawer-close" onclick="closeNavDrawer()" aria-label="סגור תפריט">×</button>
         </div>
+        <button type="button" class="nav-tab active" data-tab-id="view-workout" aria-current="page" onclick="switchTab('view-workout')"><icon><span data-icon="dumbbell" data-icon-size="20"></span></icon>אימון</button>
+        <button type="button" class="nav-tab" data-tab-id="view-history" onclick="switchTab('view-history')"><icon><span data-icon="book" data-icon-size="20"></span></icon>יומן</button>
+        <button type="button" class="nav-tab" data-tab-id="view-progress" onclick="switchTab('view-progress')"><icon><span data-icon="trendingUp" data-icon-size="20"></span></icon>התקדמות</button>
+        <button type="button" class="nav-tab" data-tab-id="view-add" onclick="switchTab('view-add')"><icon><span data-icon="plus" data-icon-size="20"></span></icon>הוספה</button>
         <button type="button" class="nav-tab" data-tab-id="view-bodyweight" onclick="switchTab('view-bodyweight')"><icon><span data-icon="scale" data-icon-size="20"></span></icon>משקל גוף</button>
         <button type="button" class="nav-tab" data-tab-id="view-settings" onclick="switchTab('view-settings')"><icon><span data-icon="sliders" data-icon-size="20"></span></icon>הגדרות</button>
+        <div class="glass-sheet-handle" aria-hidden="true"></div>
     </aside>
 
     <script>
@@ -4572,12 +4544,6 @@
                 if (selected) b.setAttribute('aria-current', 'page');
                 else b.removeAttribute('aria-current');
             });
-            const more = document.getElementById('fitpro-more');
-            const inMore = tabId === 'view-settings' || tabId === 'view-bodyweight';
-            more.classList.toggle('active', inMore);
-            if (inMore) more.setAttribute('aria-current', 'true');
-            else more.removeAttribute('aria-current');
-
             if (tabId === 'view-settings') {
                 const box = document.getElementById('account-email');
                 if (box) box.textContent = authState.email || '';
@@ -5442,6 +5408,7 @@
             if (done === total && total > 0) {
                 triggerHaptic([15, 30, 15, 30, 15]);
                 displayNativeToast('🎉 סיימת את כל התרגילים! כל הכבוד');
+                suggestWorkoutFinish(currentActiveWorkout);
             } else if (nowTicked) {
                 displayNativeToast(`✅ ${done}/${total} תרגילים הושלמו`);
             }
@@ -7110,6 +7077,23 @@
 
         function sessionVolume(session) {
             return session.entries.reduce((sum, e) => sum + entryVolume(e), 0);
+        }
+
+        // All exercises ticked: offer to finish through the existing finish flow.
+        // Only a deliberate tick reaches this — renders, reloads and synced
+        // states never call it — so an already-complete board stays quiet. The
+        // delayed re-check drops the offer if the board stopped being fully done
+        // in the meantime, and dismissing the dialog keeps the workout as it is.
+        let suggestFinishTimer = null;
+        function suggestWorkoutFinish(workout) {
+            clearTimeout(suggestFinishTimer);
+            suggestFinishTimer = setTimeout(() => {
+                if (getActiveWorkout() !== workout) return;
+                if (!document.getElementById('view-workout').classList.contains('active')) return;
+                if (document.body.classList.contains('drawer-open')) return;
+                if (!workout.exercises.length || !workout.exercises.every(isCompletedToday)) return;
+                finishWorkout();
+            }, 600);
         }
 
         // Finish the workout: snapshot what was done, then clear the board
@@ -9034,12 +9018,26 @@
             indicator.classList.toggle('syncing',syncing);
         }
 
+        // Presentation only: an ordinary write finishes its cloud round-trip in
+        // a second or two (400ms debounce + drain), so a pending state younger
+        // than this grace stays quiet instead of flashing a banner on every
+        // save. If the same pending state outlives the grace it reads as stuck
+        // and the banner appears, with its retry/export actions unchanged.
+        const SYNC_PENDING_GRACE_MS = 10000;
+        let syncPendingSince = 0;
+        let syncPendingGraceTimer = null;
+
         function refreshSyncPanel() {
             const panel = document.getElementById('sync-review');
             const ctx = syncOwner;
             if (!panel) return;
             panel.hidden = !ownsSync(ctx) || !ctx.loaded;
-            if (panel.hidden) { document.querySelector('.status-dot').classList.remove('sync-attention'); return; }
+            if (panel.hidden) {
+                document.querySelector('.status-dot').classList.remove('sync-attention');
+                syncPendingSince = 0;
+                if (syncPendingGraceTimer) { clearTimeout(syncPendingGraceTimer); syncPendingGraceTimer = null; }
+                return;
+            }
             const paths = Object.keys(ctx.entries), blocked = paths.filter(path => ctx.entries[path].blocked);
             const count = paths.length;
             const unavailable = BACKUP_PATHS.filter(path => !ctx.base[path]);
@@ -9049,9 +9047,29 @@
                 : count ? (ctx.busy ? 'השינויים נשמרו במכשיר ונבדקים מול הענן.' : 'השינויים נשמרו במכשיר וממתינים לסנכרון.')
                 : unavailable.length ? 'לא ניתן לאמת את כל הנתונים מול הענן. שינויים בנתונים אלה לא יועלו אוטומטית.'
                 : '';
+            // Only the routine pending/checking message is transient. Lock,
+            // storage, conflict and unverifiable states stay immediately visible.
+            const transientPending = !ctx.lockError && !ctx.storageError && !blocked.length && count > 0;
+            let suppressTransient = false;
+            if (transientPending) {
+                if (!syncPendingSince) syncPendingSince = Date.now();
+                const elapsed = Date.now() - syncPendingSince;
+                if (elapsed < SYNC_PENDING_GRACE_MS) {
+                    suppressTransient = true;
+                    if (!syncPendingGraceTimer) {
+                        syncPendingGraceTimer = setTimeout(() => {
+                            syncPendingGraceTimer = null;
+                            refreshSyncPanel();
+                        }, SYNC_PENDING_GRACE_MS - elapsed + 50);
+                    }
+                }
+            } else {
+                syncPendingSince = 0;
+                if (syncPendingGraceTimer) { clearTimeout(syncPendingGraceTimer); syncPendingGraceTimer = null; }
+            }
             const recover = ctx.recoveryAvailable && !ctx.storageError && !ctx.entries['/workouts'] && !ctx.entries['/sessions'];
-            panel.hidden = !status && !recover;
-            document.querySelector('.status-dot').classList.toggle('sync-attention', !!status);
+            panel.hidden = !(status && !suppressTransient) && !recover;
+            document.querySelector('.status-dot').classList.toggle('sync-attention', !!status && !suppressTransient);
             panel.querySelector('[data-sync-recover]').hidden = !recover;
             const statusNode = panel.querySelector('[role=status]');
             if (statusNode.textContent !== status) statusNode.textContent = status;
@@ -9514,17 +9532,18 @@
     </script>
     <script>
         /* Bottom-inset arbitration.
-           The bar reserves env(safe-area-inset-bottom) so its surface can run
-           under the iPhone home indicator. That reserve is honest only when the
-           page itself reaches the screen's bottom edge. Where an outer shell
-           (a browser toolbar or an app wrapper's own bottom bar) already holds
-           that edge, the same reserve reads as an empty strip, so it is dropped:
-           the gesture area there belongs to the outer shell, not the page. */
+           The layout reserves env(safe-area-inset-bottom) so floating controls
+           and scrolled content can run clear of the iPhone home indicator. That
+           reserve is honest only when the page itself reaches the screen's
+           bottom edge. Where an outer shell (a browser toolbar or an app
+           wrapper's own bottom bar) already holds that edge, the same reserve
+           reads as an empty strip, so it is dropped: the gesture area there
+           belongs to the outer shell, not the page. */
         (function () {
             var probe = null;
             function updateBottomInset() {
-                var tabs = document.querySelector('.fitpro-tabs');
-                if (!tabs || !document.body) return;
+                var shell = document.querySelector('.app-viewport');
+                if (!shell || !document.body) return;
                 if (!probe) {
                     probe = document.createElement('div');
                     probe.setAttribute('aria-hidden', 'true');
@@ -9534,7 +9553,7 @@
                     document.body.appendChild(probe);
                 }
                 var inset = probe.offsetHeight;
-                var gap = window.screen.height - tabs.getBoundingClientRect().bottom;
+                var gap = window.screen.height - shell.getBoundingClientRect().bottom;
                 document.body.classList.toggle('bottom-inset-external', gap > inset + 8);
             }
             if (document.readyState === 'loading') {
