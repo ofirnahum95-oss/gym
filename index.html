@@ -3657,7 +3657,7 @@
         .workout-dock #timer-widget .timer-display { font-size: 1.15rem; }
         .workout-dock #timer-widget .rest-presets { margin: 0; }
         .workout-dock #timer-widget .rest-chip { min-height: 44px; }
-        #view-workout :is(.edit-toggle-btn, .pair-partner, .pair-complete):focus-visible,
+        #view-workout :is(.edit-toggle-btn, .pair-complete):focus-visible,
         .workout-dock button:focus-visible { outline: 2px solid var(--nav-ink); outline-offset: -2px; }
         .workout-dock .coach-fab-panel { margin-inline-end: 3px; }
         body:has(.workout-dock:not([hidden])) .toast { bottom: calc(var(--bar-clearance) + 58px); }
@@ -3669,18 +3669,8 @@
             margin: 0; padding: 1px 3px; color: var(--ink-soft);
             font: 700 .8rem var(--sans); letter-spacing: 0; text-align: start;
         }
-        .pair-partner-status > span { direction: ltr; }
         .stage .compact-pair .workout-card h3 { font-size: clamp(1rem, 5vw, 1.4rem); }
         .stage .compact-pair .step-value { font-size: clamp(1.4rem, 7vw, 2.05rem); }
-        .pair-partner {
-            display: flex; align-items: center; justify-content: space-between; gap: 8px;
-            width: 100%; min-height: 44px; padding: 6px 10px;
-            border: 1px dashed var(--rule); border-radius: 12px; background: var(--surface-1);
-            color: var(--ink); text-align: start; font: 650 .9rem/1.2 var(--sans); cursor: pointer;
-        }
-        .pair-partner > span:first-child { min-width: 0; overflow-wrap: anywhere; }
-        .pair-partner-status { flex: none; display: inline-flex; align-items: center; gap: 5px; color: var(--ink-soft); font-size: .75rem; }
-        .pair-partner-status strong { color: var(--done); }
         .stage .compact-pair .complete-toggle.pair-complete {
             display: flex; align-items: center; justify-content: center; width: 100%;
             min-height: 44px; height: auto; margin-top: 8px; padding: 7px 10px; border-radius: 12px;
@@ -3965,6 +3955,14 @@
                     <hr style="border: 0; border-top: 1px solid var(--rule-soft); margin-bottom: 20px;">
 
                     <div class="settings-group" style="margin-bottom: 20px;">
+                        <h4 style="margin-bottom: 6px;">בורר אימון</h4>
+                        <div style="font-size:12px; color:var(--ink-soft); margin-bottom:10px;">מציג את שורת ההחלפה בין תוכניות בראש מסך האימון. פעיל כברירת מחדל.</div>
+                        <button class="btn btn-secondary" id="picker-toggle" onclick="toggleWorkoutPickerPref()">בורר אימון: פעיל</button>
+                    </div>
+
+                    <hr style="border: 0; border-top: 1px solid var(--rule-soft); margin-bottom: 20px;">
+
+                    <div class="settings-group" style="margin-bottom: 20px;">
                         <h4 style="margin-bottom: 6px;">תיעוד</h4>
                         <div style="font-size:12px; color:var(--ink-soft); margin-bottom:10px;">מאפשר משקל וחזרות שונים בכל סט. כבוי כברירת מחדל.</div>
                         <button class="btn btn-secondary" id="perset-toggle" onclick="togglePerSetMode()">עריכת סטים בנפרד: כבויה</button>
@@ -4205,7 +4203,6 @@
             bodyWeightLog = [];
             activeWorkoutId = null;
             pairRestStarted = new WeakMap();
-            stagePairSelection = null;
             clearTimeout(stageAdvanceTimer);
             syncStageNavigation([]);
             // Per-view UI state is tied to the records that just went away —
@@ -4549,6 +4546,7 @@
                 if (box) box.textContent = authState.email || '';
                 renderAutoRestLabel();
                 renderPerSetLabel();
+                renderWorkoutPickerPrefLabel();
             }
 
             if (tabId === 'view-history') {
@@ -4591,6 +4589,28 @@
             if (!btn) return;
             const on = localStorage.getItem('fitpro-autorest') !== 'off';
             btn.textContent = `מנוחה אוטומטית: ${on ? 'פעילה' : 'כבויה'}`;
+        }
+
+        // The programme switcher row is on by default; hiding it is a display
+        // preference only — the saved programmes and the active selection are
+        // untouched, and turning it back on restores the row as it was.
+        function workoutPickerEnabled() {
+            return localStorage.getItem('fitpro-workout-picker') !== 'off';
+        }
+
+        function toggleWorkoutPickerPref() {
+            const off = workoutPickerEnabled();
+            localStorage.setItem('fitpro-workout-picker', off ? 'off' : 'on');
+            triggerHaptic(10);
+            renderWorkoutPickerPrefLabel();
+            updateWorkoutSwitcherLabel();
+            displayNativeToast(off ? '📋 בורר האימון כובה' : '📋 בורר האימון הופעל');
+        }
+
+        function renderWorkoutPickerPrefLabel() {
+            const btn = document.getElementById('picker-toggle');
+            if (!btn) return;
+            btn.textContent = `בורר אימון: ${workoutPickerEnabled() ? 'פעיל' : 'כבוי'}`;
         }
 
         // Per-set editing — off by default, stored per device (like the other
@@ -5086,7 +5106,7 @@
             const wrap = document.getElementById('workout-switcher');
             const label = document.getElementById('workout-switcher-label');
             if (!wrap || !label) return;
-            if (stateWorkouts.length <= 1) {
+            if (stateWorkouts.length <= 1 || !workoutPickerEnabled()) {
                 wrap.style.display = 'none';
                 return;
             }
@@ -5096,6 +5116,7 @@
         }
 
         function openWorkoutPicker() {
+            if (!workoutPickerEnabled()) return;
             renamingWorkoutId = null;
             renderWorkoutPickerSheet();
             document.getElementById('workout-picker-scrim').classList.add('active');
@@ -5387,9 +5408,7 @@
 
             if (viewMode === 'stage' && slides[stageIndex] === slide) {
                 clearTimeout(stageAdvanceTimer);
-                if (nowTicked && slide.length === 2 && !slideDone) {
-                    showStagePartner(slide.find(i => !isCompletedToday(exercises[i])));
-                } else if (nowTicked && slideDone && stageIndex < slides.length - 1) {
+                if (nowTicked && slideDone && stageIndex < slides.length - 1) {
                     const completedStage = stageIndex;
                     const members = slide.map(i => exercises[i]);
                     stageAdvanceTimer = setTimeout(() => {
@@ -5749,7 +5768,6 @@
         let viewMode = 'stage';   // 'stage' | 'list'
         let stageIndex = 0;
         let stageAdvanceTimer;
-        let stagePairSelection = null;
         // Track rest per pair for the current session, independently of card order.
         // Undo/recheck is a correction, not a new rest break. A new session clears it.
         let pairRestStarted = new WeakMap();
@@ -5793,7 +5811,6 @@
             const clamped = Math.max(0, Math.min(n, slides.length - 1));
             if (clamped !== stageIndex) {
                 if (document.activeElement?.matches('#stage-slide input, #stage-slide textarea')) document.activeElement.blur();
-                stagePairSelection = null;
                 openNoteIndex = null;
             }
             if (clamped === stageIndex && viaSwipe) return;
@@ -5843,19 +5860,12 @@
         function slideMarkup(slide, active, compact = false) {
             if (!slide) return '';
             if (compact && slide.length === 2) {
-                const [first, second] = slide.map(i => active.exercises[i]);
-                const selected = stagePairSelection;
-                const activeIndex = selected?.first === first && selected.second === second
-                    ? (selected.member === first ? slide[0] : slide[1]) : (slide.find(i => !isCompletedToday(active.exercises[i])) ?? slide[0]);
-                const partner = slide.find(i => i !== activeIndex);
-                const partnerDone = isCompletedToday(active.exercises[partner]);
+                // A superset is one pair done back to back, so both exercises
+                // stay on the slide together — no switching between them.
                 return `<div class="superset-wrapper compact-pair">
-                    <div class="superset-header-tag">סופרסט · ${activeIndex === slide[0] ? '1' : '2'} מתוך 2</div>
-                    ${generateInlineExerciseRow(active.exercises[activeIndex], activeIndex, true)}
-                    <button type="button" class="pair-partner" onclick="showStagePartner(${partner})">
-                        <span>${esc(active.exercises[partner].name)}</span>
-                        <span class="pair-partner-status">${partnerDone ? '<strong>✓ בוצע</strong>' : ''}<span aria-hidden="true" dir="ltr">‹</span></span>
-                    </button>
+                    <div class="superset-header-tag">⚡ סופרסט</div>
+                    ${generateInlineExerciseRow(active.exercises[slide[0]], slide[0], true)}
+                    ${generateInlineExerciseRow(active.exercises[slide[1]], slide[1], true)}
                 </div>`;
             }
             return slide.length === 2
@@ -5866,23 +5876,6 @@
                        ${generateInlineExerciseRow(active.exercises[slide[1]], slide[1])}
                    </div>`
                 : generateInlineExerciseRow(active.exercises[slide[0]], slide[0]);
-        }
-
-        function showStagePartner(index) {
-            const active = getActiveWorkout();
-            const slide = currentSlides()[stageIndex];
-            const holder = document.getElementById('stage-slide');
-            if (viewMode !== 'stage' || !holder || slide?.length !== 2 || !slide.includes(index)) return;
-            clearTimeout(stageAdvanceTimer);
-            const oldFocus = holder.contains(document.activeElement);
-            if (oldFocus) document.activeElement.blur();
-            if (openNoteIndex !== index) openNoteIndex = null;
-            const [first, second] = slide.map(i => active.exercises[i]);
-            stagePairSelection = { first, second, member: active.exercises[index] };
-            holder.innerHTML = slideMarkup(slide, active, true);
-            if (oldFocus) holder.querySelector('h3')?.focus({ preventScroll: true });
-            const scroller = document.querySelector('.content-area');
-            if (scroller) scroller.scrollTop = 0;
         }
 
         function syncStageNavigation(slides) {
@@ -5899,7 +5892,6 @@
 
         function toggleViewMode() {
             clearTimeout(stageAdvanceTimer);
-            stagePairSelection = null;
             viewMode = viewMode === 'stage' ? 'list' : 'stage';
             try { localStorage.setItem('fitpro-viewmode', viewMode); } catch (e) {}
             triggerHaptic(10);
@@ -6955,7 +6947,6 @@
             clearTimeout(stageAdvanceTimer);
             openNoteIndex = null;
             sparkOpenIndex = null;
-            stagePairSelection = null;
             const nextSlides = buildSlides(exercises);
             const nearest = partner ? exercises.indexOf(partner) : Math.min(index, exercises.length - 1);
             stageIndex = Math.max(0, nextSlides.findIndex(unit => unit.includes(nearest)));
@@ -7027,7 +7018,6 @@
         function endSessionClock() {
             const started = sessionClockStart();
             pairRestStarted = new WeakMap();
-            stagePairSelection = null;
             clearTimeout(stageAdvanceTimer);
             try { localStorage.removeItem('fitpro-session-start'); } catch (e) {}
             if (!started) return 0;
