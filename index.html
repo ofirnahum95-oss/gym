@@ -3413,7 +3413,12 @@
             --safe-start: env(safe-area-inset-right, 0px);
             --safe-end: env(safe-area-inset-left, 0px);
             --bar-h: 65px;
-            --bar-clearance: calc(var(--bar-h) + var(--safe-bottom));
+            /* Reserve under the bar for the home indicator. Dropped to 0 by
+               body.bottom-inset-external when an outer shell (browser chrome or
+               an app wrapper's own bottom bar) already holds the screen's bottom
+               edge, so the reserve would only read as an empty strip. */
+            --bar-pad: var(--safe-bottom);
+            --bar-clearance: calc(var(--bar-h) + var(--bar-pad));
             --timer-gap: 8px;
             --timer-clearance: calc(var(--timer-h) + var(--timer-gap) + 12px);
             --surface-0: #f2f2f7;
@@ -3441,7 +3446,10 @@
         }
         html { background: #f2f2f7; }
         @media (prefers-color-scheme: dark) { html { background: #101116; } }
-        .app-viewport { width: auto; height: 100vh; height: 100dvh; }
+        /* Anchor the shell to all four viewport edges rather than a computed
+           height, so it tracks whatever viewport the embedding shell reports,
+           even one whose dvh disagrees with the fixed-position edges. */
+        .app-viewport { width: auto; height: auto; }
         .content-area { min-height: 0; scroll-padding-block: 12px; }
         .container {
             padding-inline: max(16px, var(--safe-start)) max(16px, var(--safe-end));
@@ -3485,8 +3493,11 @@
             flex: none; position: relative; z-index: 100;
             background: var(--surface-1); border-top: 1px solid var(--rule);
             padding-inline: var(--safe-start) var(--safe-end);
-            padding-bottom: var(--safe-bottom);
+            padding-bottom: var(--bar-pad);
         }
+        /* Set by the bottom-inset probe: the reserve under the bar is kept only
+           when the page itself reaches the screen's bottom edge. */
+        body.bottom-inset-external { --bar-pad: 0px; }
         .fitpro-tabs-inner {
             display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
             gap: 2px; max-width: 520px; min-height: calc(var(--bar-h) - 1px);
@@ -3510,7 +3521,7 @@
         .nav-drawer, [dir='rtl'] .nav-drawer {
             top: auto; inset-inline: 0; bottom: 0; width: 100%; max-width: 520px;
             max-height: 82vh; max-height: 82dvh; margin-inline: auto;
-            padding: 10px max(16px, var(--safe-start)) calc(14px + var(--safe-bottom));
+            padding: 10px max(16px, var(--safe-start)) calc(14px + var(--bar-pad));
             border: 1px solid var(--rule); border-bottom: 0; border-radius: 27px 27px 0 0;
             transform: translateY(104%); visibility: hidden;
             transition: transform .26s var(--ease-out), visibility .26s;
@@ -3614,6 +3625,155 @@
         .stage .step-value small { opacity: 1; }
         .stage .step-value small { color: var(--ink-soft) !important; }
 
+        /* Workout controls stay outside the scrolling exercise list. */
+        #view-workout .workout-sticky {
+            position: sticky; top: var(--safe-top); z-index: 51; background: var(--surface-0);
+        }
+        .workout-toolbar { display: flex; align-items: center; gap: 6px; padding-block: 2px; }
+        .workout-toolbar .edit-toggle-btn { font-size: .79rem; }
+        .workout-toolbar #edit-mode-toggle { border-color: var(--rule); }
+        .workout-toolbar #edit-mode-toggle.editing-active { border-color: var(--ink); }
+        .workout-edit-state {
+            display: inline-flex; align-items: center; gap: 5px; flex: 1;
+            color: var(--ink-soft); font-size: .78rem; font-weight: 650;
+        }
+        #view-workout .workout-progress { position: static; }
+        .app-viewport:has(#view-workout.active) .content-area { margin-bottom: 0; }
+        .workout-dock {
+            display: flex; flex: none; flex-direction: column; position: relative; z-index: 100;
+            background: var(--surface-1); border-top: 1px solid var(--rule);
+        }
+        .workout-dock[hidden], .workout-dock [hidden] { display: none !important; }
+        body.signed-out .workout-dock { display: none; }
+        .workout-dock-inner {
+            display: grid; grid-template-columns: auto minmax(0, 1fr) auto;
+            align-items: center; gap: 6px; margin-inline: auto; width: 100%; max-width: 520px;
+            padding: 5px max(12px, var(--safe-start)) 5px max(12px, var(--safe-end));
+        }
+        .workout-dock-inner:has(.coach-fab:not(.hidden)) { grid-template-columns: auto minmax(0, 1fr) auto auto; }
+        .workout-dock .coach-fab {
+            position: relative; inset: auto; bottom: auto; grid-column: 4; grid-row: 2; margin-inline-start: 3px;
+        }
+        .workout-dock .coach-fab.hidden { display: none; }
+        .workout-dock .coach-fab-btn { width: 44px; height: 44px; }
+        .workout-dock .stage-arrow, .rest-disclosure {
+            width: auto; min-width: 44px; height: auto; min-height: 44px; padding: 4px 7px;
+            display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+            border: 1px solid var(--rule); border-radius: 12px; background: var(--surface-2);
+            color: var(--ink); font: 700 .81rem/1.15 var(--sans); box-shadow: none; cursor: pointer;
+        }
+        .workout-dock .stage-arrow::after { content: none; }
+        .workout-dock .stage-arrow > span { font-size: 1.15rem; line-height: 1; direction: ltr; }
+        .workout-dock-inner:not(:has(#stage-prev:not([hidden]))) .rest-disclosure { max-width: 180px; justify-self: center; }
+        #stage-prev { grid-column: 1; grid-row: 2; }
+        #stage-next { grid-column: 3; grid-row: 2; }
+        .rest-disclosure { grid-column: 2; grid-row: 2; width: 100%; color: var(--ink-soft); }
+        .rest-disclosure[aria-expanded='true'] { color: var(--nav-ink); background: var(--nav-wash); }
+        .rest-disclosure > span { display: grid; place-items: center; }
+        .rest-disclosure.rest-running { color: var(--nav-ink); background: var(--nav-wash); }
+        .rest-disclosure .rest-peek-time { font: 700 .78rem var(--mono); font-variant-numeric: tabular-nums; }
+        .workout-dock #timer-widget {
+            display: grid; grid-column: 1 / -1; grid-row: 1; position: static;
+            width: 100%; max-width: none; margin: 0; border-radius: 14px; box-shadow: none;
+            padding: 5px 8px; gap: 4px; will-change: auto;
+        }
+        .workout-dock #timer-widget .timer-main-row { gap: 5px; }
+        .workout-dock #timer-widget .timer-display { font-size: 1.15rem; }
+        .workout-dock #timer-widget .rest-presets { margin: 0; }
+        .workout-dock #timer-widget .rest-chip { min-height: 44px; }
+        #view-workout :is(.edit-toggle-btn, .pair-partner, .pair-complete):focus-visible,
+        .workout-dock button:focus-visible { outline: 2px solid var(--nav-ink); outline-offset: -2px; }
+        .workout-dock .coach-fab-panel { margin-inline-end: 3px; }
+        body:has(.workout-dock:not([hidden])) .toast { bottom: calc(var(--bar-clearance) + 58px); }
+        body:has(#timer-widget:not([hidden])):has(.workout-dock:not([hidden])) .toast { bottom: calc(var(--bar-clearance) + 168px); }
+        #weekly-workout-container.stage { padding-inline-start: 0; }
+        #weekly-workout-container.stage::before { content: none; }
+        .stage .compact-pair { display: grid; padding: 9px; gap: 8px; }
+        .compact-pair > .superset-header-tag {
+            margin: 0; padding: 1px 3px; color: var(--ink-soft);
+            font: 700 .8rem var(--sans); letter-spacing: 0; text-align: start;
+        }
+        .pair-partner-status > span { direction: ltr; }
+        .stage .compact-pair .workout-card h3 { font-size: clamp(1rem, 5vw, 1.4rem); }
+        .stage .compact-pair .step-value { font-size: clamp(1.4rem, 7vw, 2.05rem); }
+        .pair-partner {
+            display: flex; align-items: center; justify-content: space-between; gap: 8px;
+            width: 100%; min-height: 44px; padding: 6px 10px;
+            border: 1px dashed var(--rule); border-radius: 12px; background: var(--surface-1);
+            color: var(--ink); text-align: start; font: 650 .9rem/1.2 var(--sans); cursor: pointer;
+        }
+        .pair-partner > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+        .pair-partner-status { flex: none; display: inline-flex; align-items: center; gap: 5px; color: var(--ink-soft); font-size: .75rem; }
+        .pair-partner-status strong { color: var(--done); }
+        .stage .compact-pair .complete-toggle.pair-complete {
+            display: flex; align-items: center; justify-content: center; width: 100%;
+            min-height: 44px; height: auto; margin-top: 8px; padding: 7px 10px; border-radius: 12px;
+            background: var(--accent); border: 1px solid var(--accent); color: var(--accent-ink);
+            font: 750 .88rem/1.2 var(--sans);
+        }
+        .stage .compact-pair .complete-toggle.pair-complete.checked {
+            background: var(--nav-wash); color: var(--nav-ink);
+        }
+        .stage-position .stage-dots { margin-inline: auto; margin-block: 2px 7px; }
+        @media (max-height: 650px) {
+            #view-workout .view-title { font-size: clamp(1.35rem, 6.5vw, 1.7rem); }
+            #view-workout .view-header-row { margin-bottom: 4px; }
+            #view-workout .workout-progress { padding-block: 4px; margin-bottom: 4px; }
+            .stage-position { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 24px; margin-bottom: 5px; }
+            .stage-position .stage-count, .stage-position .stage-dots { margin: 0; }
+            .stage .compact-pair .workout-card { padding: 10px; }
+        }
+        @media (min-width: 420px) {
+            .workout-dock #timer-widget { grid-template-columns: 1fr auto; align-items: center; gap: 12px; }
+            body:has(#timer-widget:not([hidden])):has(.workout-dock:not([hidden])) .toast { bottom: calc(var(--bar-clearance) + 118px); }
+        }
+        .remove-exercise-btn {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            min-height: 44px;
+            margin-block-start: 4px;
+            padding: 6px 8px;
+            border: 0;
+            border-radius: var(--r-sm);
+            background: transparent;
+            color: color-mix(in srgb, var(--alert) 74%, var(--ink));
+            font: 650 var(--t-sm)/1.2 var(--sans);
+            cursor: pointer;
+        }
+        #weekly-workout-container.is-editing .remove-exercise-btn { display: inline-flex; }
+        .remove-exercise-btn:active { background: color-mix(in srgb, var(--alert) 12%, transparent); }
+        #remove-exercise-dialog {
+            position: fixed;
+            inset: 0;
+            margin: auto;
+            width: min(calc(100% - 32px), 400px);
+            max-height: 85vh;
+            padding: var(--s5);
+            border: 1px solid var(--rule);
+            border-radius: var(--r-xl);
+            background: var(--surface-1);
+            color: var(--ink);
+            box-shadow: var(--shadow-3);
+            overflow-wrap: anywhere;
+        }
+        #remove-exercise-dialog::backdrop { background: rgb(0 0 0 / 58%); }
+        #remove-exercise-title { margin: 0; font-size: var(--t-lg); }
+        #remove-exercise-details { margin: var(--s3) 0 var(--s4); font-size: var(--t-md); line-height: 1.5; }
+        .remove-exercise-actions { display: flex; flex-wrap: wrap; gap: var(--s2); }
+        .remove-exercise-actions button {
+            flex: 1 1 auto;
+            min-height: 44px;
+            padding: 6px 12px;
+            border: 1px solid var(--rule);
+            border-radius: var(--r-md);
+            background: var(--surface-2);
+            color: var(--ink);
+            font: 700 var(--t-md)/1.25 var(--sans);
+            cursor: pointer;
+        }
+        .remove-exercise-actions button[data-remove-confirm] { background: #b4232b; color: #fff; }
     </style>
 </head>
 <body>
@@ -3621,6 +3781,18 @@
     <div id="native-splash">
         <div id="native-splash-icon">FITPRO</div>
     </div>
+
+    <dialog id="remove-exercise-dialog" aria-labelledby="remove-exercise-title" aria-describedby="remove-exercise-details">
+        <h2 id="remove-exercise-title">להסיר את התרגיל?</h2>
+        <div id="remove-exercise-details">
+            <bdi id="remove-exercise-name"></bdi> יוסר מהתוכנית הנבחרת, גם לאימונים הבאים. אימונים שכבר נשמרו ביומן לא ישתנו.
+            <p id="remove-exercise-marked" hidden>התרגיל כבר מסומן כבוצע. הנתונים שלו לא ייכללו כשתשמור את האימון הנוכחי.</p>
+        </div>
+        <form method="dialog" class="remove-exercise-actions">
+            <button type="submit" value="cancel" autofocus>ביטול</button>
+            <button type="submit" value="remove" data-remove-confirm>הסר תרגיל</button>
+        </form>
+    </dialog>
 
     <div class="app-viewport">
         
@@ -3662,36 +3834,36 @@
                 <div id="view-workout" class="tab-view active">
                     <div class="view-header-row">
                         <div class="view-title"><span data-icon="dumbbell" data-icon-size="22"></span> אימון נוכחי</div>
-                        <div class="header-actions">
-                            <div class="view-menu-wrap" id="view-menu-wrap">
-                                <div class="view-menu-scrim" onclick="closeViewMenu()"></div>
-                                <button class="edit-toggle-btn" onclick="toggleViewMenu()" aria-label="אפשרויות תצוגה">
-                                    <span data-icon="sliders" data-icon-size="14"></span> תצוגה
-                                </button>
-                                <div class="view-menu-panel">
-                                    <button id="view-mode-toggle" class="edit-toggle-btn" onclick="toggleViewMode(); closeViewMenu();"><span data-icon="list" data-icon-size="14"></span> הכל</button>
-                                    <button id="edit-mode-toggle" class="edit-toggle-btn" onclick="toggleEditMode(); closeViewMenu();"><span data-icon="pencil" data-icon-size="14"></span> ערוך</button>
-                                </div>
-                            </div>
-                        </div>
                     </div>
-
 
                     <div class="workout-switcher" id="workout-switcher" style="display:none;" onclick="openWorkoutPicker()">
                         <span class="workout-switcher-label" id="workout-switcher-label"></span>
                         <span class="workout-switcher-caret"><span data-icon="swap" data-icon-size="14"></span> החלף</span>
                     </div>
 
-                    <div class="workout-progress" id="workout-progress" style="display:none;">
-                        <div class="workout-progress-bar"><span id="workout-progress-fill"></span></div>
-                        <div class="workout-progress-text" id="workout-progress-text">0/0</div>
-                        <button class="clear-marks-btn" id="clear-marks-btn" onclick="clearAllCompletions()" style="display:none;">נקה</button>
-                        <button class="progress-finish-btn" id="progress-finish-btn" onclick="finishWorkout()" style="display:none;" aria-label="סיים ושמור אימון">
-                            <span data-icon="flag" data-icon-size="14"></span> סיים
-                        </button>
+                    <div class="workout-sticky">
+                        <div class="workout-toolbar">
+                            <span id="workout-edit-state" class="workout-edit-state" role="status"><span data-icon="lock" data-icon-size="14"></span> העריכה נעולה</span>
+                            <button type="button" id="edit-mode-toggle" class="edit-toggle-btn" aria-describedby="workout-edit-state" onclick="closeViewMenu(); toggleEditMode();"><span data-icon="pencil" data-icon-size="14"></span> ערוך</button>
+                            <div class="view-menu-wrap" id="view-menu-wrap">
+                                <div class="view-menu-scrim" onclick="closeViewMenu()"></div>
+                                <button type="button" class="edit-toggle-btn" onclick="toggleViewMenu()" aria-label="אפשרויות תצוגה">
+                                    <span data-icon="sliders" data-icon-size="14"></span> תצוגה
+                                </button>
+                                <div class="view-menu-panel">
+                                    <button id="view-mode-toggle" class="edit-toggle-btn" onclick="toggleViewMode(); closeViewMenu();"><span data-icon="list" data-icon-size="14"></span> הכל</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="workout-progress" id="workout-progress" style="display:none;">
+                            <div class="workout-progress-bar"><span id="workout-progress-fill"></span></div>
+                            <div class="workout-progress-text" id="workout-progress-text">0/0</div>
+                            <button class="clear-marks-btn" id="clear-marks-btn" onclick="clearAllCompletions()" style="display:none;">נקה</button>
+                            <button class="progress-finish-btn" id="progress-finish-btn" onclick="finishWorkout()" style="display:none;" aria-label="סיים ושמור אימון">
+                                <span data-icon="flag" data-icon-size="14"></span> סיים
+                            </button>
+                        </div>
                     </div>
-
-                    <!-- Rest Stopwatch -->
                     <div id="weekly-workout-container"></div>
                 </div>
 
@@ -3839,6 +4011,32 @@
                 </div>
             </div>
         </div>
+        <section class="workout-dock" id="workout-dock" aria-label="ניווט ומנוחה באימון" hidden>
+            <div class="workout-dock-inner">
+                <button type="button" id="stage-prev" class="stage-arrow" onclick="prevSlide()" hidden><span aria-hidden="true" dir="ltr">›</span> הקודם</button>
+                <button type="button" id="rest-disclosure" class="rest-disclosure" aria-controls="timer-widget" aria-expanded="false" onclick="toggleRestControls()"><span aria-hidden="true" data-icon="clock" data-icon-size="14"></span> מנוחה <bdi id="rest-peek-time" class="rest-peek-time" hidden></bdi></button>
+                <button type="button" id="stage-next" class="stage-arrow" onclick="nextSlide()" hidden>הבא <span aria-hidden="true" dir="ltr">‹</span></button>
+                <div class="timer-card" id="timer-widget" hidden>
+                    <div class="timer-main-row">
+                        <button class="timer-btn action-trigger" id="stopwatch-toggle-btn" onclick="toggleStopwatch()" aria-label="הפעל מנוחה"><span data-icon="play" data-icon-size="18"></span></button>
+                        <div class="timer-display" id="stopwatch-clock" dir="ltr">00:00</div>
+                        <button class="timer-btn timer-reset" onclick="resetStopwatch()" aria-label="אפס מנוחה"><span data-icon="rotate" data-icon-size="16"></span></button>
+                    </div>
+                    <div class="rest-presets" role="group" aria-label="זמן מנוחה בשניות">
+                        <button class="rest-chip" data-rest="60" onclick="setRestPreset(60)" aria-pressed="false" aria-label="מנוחה 60 שניות">60</button>
+                        <button class="rest-chip" data-rest="90" onclick="setRestPreset(90)" aria-pressed="false" aria-label="מנוחה 90 שניות">90</button>
+                        <button class="rest-chip" data-rest="120" onclick="setRestPreset(120)" aria-pressed="false" aria-label="מנוחה 120 שניות">120</button>
+                    </div>
+                </div>
+                <div class="coach-fab hidden" id="coach-fab">
+                    <div class="coach-fab-scrim" onclick="closeCoachFab()"></div>
+                    <div class="coach-fab-panel" id="coach-fab-panel"></div>
+                    <button class="coach-fab-btn" onclick="toggleCoachFab()" aria-label="עדכון למאמן">
+                        <span data-icon="message" data-icon-size="20"></span><span class="coach-fab-badge" id="coach-fab-badge"></span>
+                    </button>
+                </div>
+            </div>
+        </section>
         <nav class="fitpro-tabs" aria-label="ניווט ראשי">
             <div class="fitpro-tabs-inner">
                 <button type="button" class="fitpro-tab active" data-tab-id="view-workout" aria-current="page" onclick="switchTab('view-workout')"><span data-icon="dumbbell" data-icon-size="22"></span>אימון</button>
@@ -3893,31 +4091,6 @@
             </div>
             <button class="auth-link subtle" onclick="requestPasswordReset()">שכחתי סיסמה</button>
         </div>
-    </div>
-
-    <!-- FLOATING REST TIMER — lives outside the scroll flow so it stays
-         reachable at exercise 8 exactly as it is at exercise 1 -->
-    <div class="timer-card" id="timer-widget">
-        <div class="timer-main-row">
-            <button class="timer-btn action-trigger" id="stopwatch-toggle-btn" onclick="toggleStopwatch()" aria-label="הפעל או השהה מנוחה"><span data-icon="play" data-icon-size="18"></span></button>
-            <div class="timer-display" id="stopwatch-clock">00:00</div>
-            <button class="timer-btn timer-reset" onclick="resetStopwatch()" aria-label="אפס מנוחה"><span data-icon="rotate" data-icon-size="16"></span></button>
-        </div>
-        <div class="rest-presets" role="group" aria-label="זמן מנוחה בשניות">
-            <button class="rest-chip" data-rest="60" onclick="setRestPreset(60)" aria-pressed="false" aria-label="מנוחה 60 שניות">60</button>
-            <button class="rest-chip" data-rest="90" onclick="setRestPreset(90)" aria-pressed="false" aria-label="מנוחה 90 שניות">90</button>
-            <button class="rest-chip" data-rest="120" onclick="setRestPreset(120)" aria-pressed="false" aria-label="מנוחה 120 שניות">120</button>
-        </div>
-    </div>
-
-    <!-- COACH-UPDATE FAB — the signature loop, tucked into a button that only
-         opens on tap so it never sits in the way -->
-    <div class="coach-fab hidden" id="coach-fab">
-        <div class="coach-fab-scrim" onclick="closeCoachFab()"></div>
-        <div class="coach-fab-panel" id="coach-fab-panel"></div>
-        <button class="coach-fab-btn" onclick="toggleCoachFab()" aria-label="עדכון למאמן">
-            <span data-icon="message" data-icon-size="20"></span><span class="coach-fab-badge" id="coach-fab-badge"></span>
-        </button>
     </div>
 
     <!-- MORE MENU -->
@@ -4059,6 +4232,10 @@
             sessionLog = [];
             bodyWeightLog = [];
             activeWorkoutId = null;
+            pairRestStarted = new WeakMap();
+            stagePairSelection = null;
+            clearTimeout(stageAdvanceTimer);
+            syncStageNavigation([]);
             // Per-view UI state is tied to the records that just went away —
             // leaving it set means the next account inherits open editors and
             // a stage position that no longer refer to anything.
@@ -4469,18 +4646,39 @@
             if (btn) btn.textContent = `עריכת סטים בנפרד: ${perSetMode ? 'פעילה' : 'כבויה'}`;
         }
 
-        // Show the floating timer only where it's useful, and let the pill
-        // itself signal whether it's running.
+        let restControlsOpen = false;
+
         function syncTimerVisibility(tabId) {
-            const widget = document.getElementById('timer-widget');
-            if (!widget) return;
+            const dock = document.getElementById('workout-dock');
             const onWorkout = (tabId || 'view-workout') === 'view-workout';
-            widget.classList.toggle('hidden', !onWorkout);
+            dock.hidden = !onWorkout;
+            if (!onWorkout) restControlsOpen = false;
+            syncRestControls();
+        }
+
+        function syncRestControls() {
+            const widget = document.getElementById('timer-widget');
+            const button = document.getElementById('rest-disclosure');
+            const toggle = document.getElementById('stopwatch-toggle-btn');
+            const peek = document.getElementById('rest-peek-time');
+            if (!restControlsOpen && widget.contains(document.activeElement)) button.focus({ preventScroll: true });
+            widget.hidden = !restControlsOpen;
+            widget.classList.toggle('running', isStopwatchRunning);
+            button.classList.toggle('rest-running', isStopwatchRunning);
+            button.setAttribute('aria-expanded', String(restControlsOpen));
+            toggle.setAttribute('aria-label', isStopwatchRunning ? 'השהה מנוחה' : 'הפעל מנוחה');
+            peek.hidden = restControlsOpen || !(isStopwatchRunning || stopwatchStartTimestamp || stopwatchPausedAt);
+        }
+
+        function toggleRestControls() {
+            restControlsOpen = !restControlsOpen;
+            syncRestControls();
         }
 
         function syncTimerRunningState() {
-            const widget = document.getElementById('timer-widget');
-            if (widget) widget.classList.toggle('running', isStopwatchRunning);
+            if (isStopwatchRunning) restControlsOpen = true;
+            else if (!stopwatchStartTimestamp && !stopwatchPausedAt) restControlsOpen = false;
+            syncRestControls();
         }
 
         // The elapsed time is derived from the wall clock, never from a counter.
@@ -4531,11 +4729,6 @@
             if (btn) btn.innerHTML = svgIcon('play', 18);
             saveStopwatchState();
             syncTimerRunningState();
-            const widget = document.getElementById('timer-widget');
-            if (widget) {
-                widget.classList.add('rest-done');
-                setTimeout(() => widget.classList.remove('rest-done'), 4000);
-            }
             triggerHaptic([200, 100, 200]);
             displayNativeToast('⏱️ המנוחה הסתיימה');
         }
@@ -4573,7 +4766,9 @@
             const shown = restTarget ? Math.max(0, restTarget - elapsed) : elapsed;
             const minutes = Math.floor(shown / 60);
             const seconds = shown % 60;
-            clock.textContent = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+            const timeText = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+            clock.textContent = timeText;
+            document.getElementById('rest-peek-time').textContent = timeText;
         }
 
         // Persist so the timer survives iOS discarding the page in the background
@@ -4679,22 +4874,32 @@
             document.getElementById('view-menu-wrap')?.classList.remove('open');
         }
 
-        // Weight and reps are logging, not configuration. They stay open on any
-        // exercise that isn't ticked off yet, so a set can be logged without
-        // switching edit mode on first. A ticked exercise is locked again until
-        // edit mode is on, which is what the lock was protecting.
+        // קבע is a real lock: with edit mode off, no exercise data changes —
+        // not the numbers, not the sets, not the order, not a note. Logging
+        // happens with edit mode on; the completion tick and the rest timer
+        // stay open either way, because they are the workout itself, not edits.
+        // (Unticked exercises used to stay editable after קבע, which made the
+        // lock look like it did nothing.)
         function canLog(ex) {
-            return isEditingModeActive || !!(ex && !isCompletedToday(ex));
+            return isEditingModeActive;
         }
 
         function toggleEditMode() {
+            // Commit a focused field through its existing blur handler before locking.
+            if (isEditingModeActive && document.activeElement?.matches('#weekly-workout-container input, #weekly-workout-container textarea')) {
+                document.activeElement.blur();
+            }
             isEditingModeActive = !isEditingModeActive;
             triggerHaptic(isEditingModeActive ? 15 : [10, 30, 10]);
             const toggleBtn = document.getElementById('edit-mode-toggle');
             const container = document.getElementById('weekly-workout-container');
+            const state = document.getElementById('workout-edit-state');
+            state.innerHTML = isEditingModeActive
+                ? svgIcon('pencil', 14) + ' העריכה פתוחה'
+                : svgIcon('lock', 14) + ' העריכה נעולה';
 
             if (isEditingModeActive) {
-                toggleBtn.innerHTML = svgIcon('lock', 14) + ' קבע';
+                toggleBtn.innerHTML = svgIcon('lock', 14) + ' סיום עריכה';
                 toggleBtn.classList.add('editing-active');
                 container.classList.add('is-editing');
             } else {
@@ -4709,16 +4914,23 @@
             // onto the container, so both have to be kept in step — otherwise
             // leaving edit mode leaves the fields looking editable.
             document.querySelectorAll('.inline-stepper').forEach(el => {
-                const card = el.closest('.workout-card');
-                const open = isEditingModeActive || !!(card && !card.classList.contains('exercise-done'));
-                el.classList.toggle('is-editing', open);
+                el.classList.toggle('is-editing', isEditingModeActive);
             });
+
+            // An open note editor is an edit session too — locking closes it
+            // rather than leaving a half-typed edit live behind the lock.
+            if (!isEditingModeActive && openNoteIndex !== null) {
+                const closingNote = openNoteIndex;
+                openNoteIndex = null;
+                patchExerciseCard(closingNote);
+            }
 
             // Per-set inputs: CSS handles the add/delete buttons' visibility, but
             // `readOnly` is a real DOM property CSS can't set — it has to be
             // flipped directly so an already-rendered card unlocks (or locks
             // back up) the instant edit mode changes, with no re-render needed.
-            document.querySelectorAll('.perset-input').forEach(el => {
+            container.querySelectorAll('.last-same').forEach(el => { el.hidden = !isEditingModeActive; });
+            container.querySelectorAll('.perset-input').forEach(el => {
                 el.readOnly = !isEditingModeActive;
             });
         }
@@ -5032,7 +5244,7 @@
         }
 
         function enableManualInput(elementId) {
-            // Locked once the exercise is ticked, unless edit mode is on.
+            // Locked whenever edit mode is off — קבע means the numbers don't move.
             const idx = parseInt(String(elementId).split('-').pop(), 10);
             if (!canLog(getActiveWorkout()?.exercises?.[idx])) {
                 displayNativeToast('🔒 לחץ על ✏️ ערוך כדי לשנות נתונים');
@@ -5132,8 +5344,9 @@
 
             card.classList.toggle('exercise-done', isDone);
 
-            // Ticking an exercise locks its numbers again (unless edit mode is on)
-            const logOpen = isEditingModeActive || !isDone;
+            // Numbers follow edit mode alone; ticking or unticking no longer
+            // unlocks them — only ✏️ ערוך does.
+            const logOpen = canLog();
             card.querySelectorAll('.inline-stepper').forEach(el => el.classList.toggle('is-editing', logOpen));
             card.querySelectorAll('.inline-edit-input.active').forEach(el => el.classList.remove('active'));
             const sameBtn = card.querySelector('.last-same');
@@ -5142,7 +5355,9 @@
             const toggle = card.querySelector('.complete-toggle');
             if (toggle) {
                 toggle.classList.toggle('checked', isDone);
-                toggle.textContent = isDone ? '✓' : '';
+                toggle.setAttribute('aria-pressed', String(isDone));
+                toggle.textContent = toggle.classList.contains('pair-complete')
+                    ? (isDone ? '✓ בוצע' : 'סמן כבוצע') : (isDone ? '✓' : '');
             }
             const caption = card.querySelector('.ex-toggle-caption');
             if (caption) caption.textContent = isDone ? 'הושלם' : 'הקש לסימון';
@@ -5165,8 +5380,17 @@
             const currentActiveWorkout = getActiveWorkout();
             if (!currentActiveWorkout) return;
 
-            const targetExercise = currentActiveWorkout.exercises[exerciseIndex];
+            const exercises = currentActiveWorkout.exercises;
+            const targetExercise = exercises[exerciseIndex];
+            if (!targetExercise) return;
+            const slides = buildSlides(exercises);
+            const slide = slides.find(unit => unit.includes(exerciseIndex));
             const nowTicked = !isCompletedToday(targetExercise);
+            // If a finished pair was loaded (or synced) already checked, undoing
+            // a check must not make the existing pair eligible for another rest.
+            if (!nowTicked && slide.length === 2 && slide.every(i => isCompletedToday(exercises[i]))) {
+                claimPairRest(exercises[slide[0]], exercises[slide[1]]);
+            }
 
             targetExercise.completed = nowTicked;
             if (nowTicked) {
@@ -5186,23 +5410,30 @@
 
             triggerHaptic(nowTicked ? [10, 20, 10] : 8);
 
-            // Ticking an exercise means a set just ended — start the rest clock
-            // automatically so the common case needs no second action.
-            if (nowTicked && localStorage.getItem('fitpro-autorest') !== 'off') {
+            const slideDone = slide.every(i => isCompletedToday(exercises[i]));
+            if (nowTicked && slideDone && localStorage.getItem('fitpro-autorest') !== 'off'
+                && (slide.length === 1 || claimPairRest(exercises[slide[0]], exercises[slide[1]]))) {
                 resetStopwatch();
-                if (!isStopwatchRunning) toggleStopwatch();
+                toggleStopwatch();
             }
 
             queueSync('/workouts', () => stateWorkouts);
 
-            // In stage mode, completing the slide moves you on — the gesture you
-            // were going to make anyway
-            if (nowTicked && viewMode === 'stage') {
-                const slides = currentSlides();
-                const slide = slides[stageIndex];
-                if (slide && slide.every(i => isCompletedToday(currentActiveWorkout.exercises[i]))
-                          && stageIndex < slides.length - 1) {
-                    setTimeout(() => goToSlide(stageIndex + 1), 420);
+            if (viewMode === 'stage' && slides[stageIndex] === slide) {
+                clearTimeout(stageAdvanceTimer);
+                if (nowTicked && slide.length === 2 && !slideDone) {
+                    showStagePartner(slide.find(i => !isCompletedToday(exercises[i])));
+                } else if (nowTicked && slideDone && stageIndex < slides.length - 1) {
+                    const completedStage = stageIndex;
+                    const members = slide.map(i => exercises[i]);
+                    stageAdvanceTimer = setTimeout(() => {
+                        if (viewMode !== 'stage' || stageIndex !== completedStage ||
+                            getActiveWorkout() !== currentActiveWorkout ||
+                            document.body.classList.contains('drawer-open') ||
+                            !document.getElementById('view-workout').classList.contains('active') ||
+                            !members.every((ex, i) => exercises[slide[i]] === ex && isCompletedToday(ex))) return;
+                        goToSlide(completedStage + 1);
+                    }, 420);
                 }
             }
 
@@ -5550,6 +5781,19 @@
 
         let viewMode = 'stage';   // 'stage' | 'list'
         let stageIndex = 0;
+        let stageAdvanceTimer;
+        let stagePairSelection = null;
+        // Track rest per pair for the current session, independently of card order.
+        // Undo/recheck is a correction, not a new rest break. A new session clears it.
+        let pairRestStarted = new WeakMap();
+
+        function claimPairRest(first, second) {
+            if (pairRestStarted.get(first)?.has(second)) return false;
+            if (!pairRestStarted.has(first)) pairRestStarted.set(first, new WeakSet());
+            pairRestStarted.get(first).add(second);
+            return true;
+        }
+
         // Which exercise's note editor is expanded — cleared whenever it closes.
         let openNoteIndex = null;
         let sparkOpenIndex = null;   // which exercise's last-time row has its sparkline expanded
@@ -5578,7 +5822,13 @@
         function goToSlide(n, viaSwipe) {
             const slides = currentSlides();
             if (!slides.length) return;
+            clearTimeout(stageAdvanceTimer);
             const clamped = Math.max(0, Math.min(n, slides.length - 1));
+            if (clamped !== stageIndex) {
+                if (document.activeElement?.matches('#stage-slide input, #stage-slide textarea')) document.activeElement.blur();
+                stagePairSelection = null;
+                openNoteIndex = null;
+            }
             if (clamped === stageIndex && viaSwipe) return;
 
             // Motion carries meaning: the new card arrives from the side you're
@@ -5598,7 +5848,9 @@
             const active = getActiveWorkout();
             if (!active) return false;
 
-            holder.innerHTML = slideMarkup(slides[stageIndex], active);
+            holder.innerHTML = slideMarkup(slides[stageIndex], active, true);
+            const scroller = document.querySelector('.content-area');
+            if (scroller) scroller.scrollTop = 0;
 
             // Replay the entry motion in the direction of travel. Only transform
             // and opacity animate, so this runs on the compositor and never
@@ -5615,16 +5867,30 @@
                 if (slide) dot.classList.toggle('done', slide.every(ix => isCompletedToday(active.exercises[ix])));
             });
 
-            const arrows = document.querySelectorAll('.stage-arrow');
-            if (arrows[0]) arrows[0].disabled = stageIndex === 0;
-            if (arrows[1]) arrows[1].disabled = stageIndex >= slides.length - 1;
+            syncStageNavigation(slides);
 
             return true;
         }
 
         // One slide, whichever kind it is — shared by the full render and the swap
-        function slideMarkup(slide, active) {
+        function slideMarkup(slide, active, compact = false) {
             if (!slide) return '';
+            if (compact && slide.length === 2) {
+                const [first, second] = slide.map(i => active.exercises[i]);
+                const selected = stagePairSelection;
+                const activeIndex = selected?.first === first && selected.second === second
+                    ? (selected.member === first ? slide[0] : slide[1]) : (slide.find(i => !isCompletedToday(active.exercises[i])) ?? slide[0]);
+                const partner = slide.find(i => i !== activeIndex);
+                const partnerDone = isCompletedToday(active.exercises[partner]);
+                return `<div class="superset-wrapper compact-pair">
+                    <div class="superset-header-tag">סופרסט · ${activeIndex === slide[0] ? '1' : '2'} מתוך 2</div>
+                    ${generateInlineExerciseRow(active.exercises[activeIndex], activeIndex, true)}
+                    <button type="button" class="pair-partner" onclick="showStagePartner(${partner})">
+                        <span>${esc(active.exercises[partner].name)}</span>
+                        <span class="pair-partner-status">${partnerDone ? '<strong>✓ בוצע</strong>' : ''}<span aria-hidden="true" dir="ltr">‹</span></span>
+                    </button>
+                </div>`;
+            }
             return slide.length === 2
                 ? `<div class="superset-wrapper">
                        <div class="superset-header-tag">⚡ SUPER SET</div>
@@ -5635,10 +5901,38 @@
                 : generateInlineExerciseRow(active.exercises[slide[0]], slide[0]);
         }
 
+        function showStagePartner(index) {
+            const active = getActiveWorkout();
+            const slide = currentSlides()[stageIndex];
+            const holder = document.getElementById('stage-slide');
+            if (viewMode !== 'stage' || !holder || slide?.length !== 2 || !slide.includes(index)) return;
+            clearTimeout(stageAdvanceTimer);
+            const oldFocus = holder.contains(document.activeElement);
+            if (oldFocus) document.activeElement.blur();
+            if (openNoteIndex !== index) openNoteIndex = null;
+            const [first, second] = slide.map(i => active.exercises[i]);
+            stagePairSelection = { first, second, member: active.exercises[index] };
+            holder.innerHTML = slideMarkup(slide, active, true);
+            if (oldFocus) holder.querySelector('h3')?.focus({ preventScroll: true });
+            const scroller = document.querySelector('.content-area');
+            if (scroller) scroller.scrollTop = 0;
+        }
+
+        function syncStageNavigation(slides) {
+            const show = viewMode === 'stage' && slides.length > 0;
+            const prev = document.getElementById('stage-prev');
+            const next = document.getElementById('stage-next');
+            prev.hidden = next.hidden = !show;
+            prev.disabled = stageIndex <= 0;
+            next.disabled = stageIndex >= slides.length - 1;
+        }
+
         function nextSlide() { goToSlide(stageIndex + 1); }
         function prevSlide() { goToSlide(stageIndex - 1); }
 
         function toggleViewMode() {
+            clearTimeout(stageAdvanceTimer);
+            stagePairSelection = null;
             viewMode = viewMode === 'stage' ? 'list' : 'stage';
             try { localStorage.setItem('fitpro-viewmode', viewMode); } catch (e) {}
             triggerHaptic(10);
@@ -5653,7 +5947,7 @@
             if (!active || !active.exercises) return;
             const slides = buildSlides(active.exercises);
             const at = slides.findIndex(s => s.some(i => !isCompletedToday(active.exercises[i])));
-            stageIndex = at === -1 ? slides.length - 1 : at;
+            stageIndex = at === -1 ? Math.max(0, slides.length - 1) : at;
         }
 
         // ============ EXERCISE NOTES ============
@@ -5669,7 +5963,7 @@
             const active = getActiveWorkout();
             const card = document.querySelector(`.workout-card[data-ex-index="${index}"]`);
             if (active && active.exercises[index] && card) {
-                card.outerHTML = generateInlineExerciseRow(active.exercises[index], index);
+                card.outerHTML = generateInlineExerciseRow(active.exercises[index], index, !!card.closest('.compact-pair'));
                 return true;
             }
             renderWeeklyWorkoutDashboard();
@@ -5677,6 +5971,14 @@
         }
 
         function toggleNoteEditor(index) {
+            // A note is exercise data — writing one is an edit, so it waits
+            // for edit mode like everything else on the card. Reading still
+            // works: an existing note shows in full on the card itself.
+            if (!isEditingModeActive) {
+                displayNativeToast('🔒 לחץ על ✏️ ערוך כדי לערוך הערות');
+                triggerHaptic(6);
+                return;
+            }
             triggerHaptic(6);
             openNoteIndex = (openNoteIndex === index) ? null : index;
             patchExerciseCard(index);
@@ -5698,6 +6000,10 @@
         }
 
         function saveNoteValue(exerciseIndex, value) {
+            // Safety net: never write a note while locked, no matter how this
+            // blur was triggered
+            if (!isEditingModeActive) return;
+
             const currentActiveWorkout = getActiveWorkout();
             if (!currentActiveWorkout) return;
             const targetExercise = currentActiveWorkout.exercises[exerciseIndex];
@@ -6362,12 +6668,10 @@
                 return `<button class="stage-dot ${cls}" onclick="goToSlide(${i})" aria-label="תרגיל ${i + 1}"></button>`;
             }).join('');
 
-            return `
-                <div class="stage-rail">
-                    <button class="stage-arrow" onclick="prevSlide()" ${stageIndex === 0 ? 'disabled' : ''} aria-label="הקודם">›</button>
-                    <div class="stage-dots">${dots}</div>
-                    <button class="stage-arrow" onclick="nextSlide()" ${stageIndex >= slides.length - 1 ? 'disabled' : ''} aria-label="הבא">‹</button>
-                </div>`;
+            return `<div class="stage-position">
+                <div class="stage-count">${stageIndex + 1} <span>מתוך ${slides.length}</span></div>
+                <div class="stage-dots">${dots}</div>
+            </div>`;
         }
 
         // Rebuilding these on every render is wasted work: moving between slides
@@ -6392,6 +6696,7 @@
         function renderWeeklyWorkoutDashboard() {
             const displayZone = document.getElementById('weekly-workout-container');
             if (stateWorkouts.length === 0) {
+                syncStageNavigation([]);
                 displayZone.innerHTML = `<div class="empty-state">
                     <div class="empty-state-icon">🏋️</div>
                     <div class="empty-state-title">עדיין אין אימון</div>
@@ -6413,12 +6718,17 @@
             const slideHtml = (slide) => slideMarkup(slide, active);
 
             let htmlBuffer = '';
-            if (stage) {
-                if (stageIndex >= slides.length) stageIndex = slides.length - 1;
+            if (slides.length === 0) {
+                stageIndex = 0;
+                htmlBuffer = `<div class="empty-state">
+                    <div class="empty-state-title" tabindex="-1">אין תרגילים בתוכנית הזו</div>
+                    <div class="empty-state-subtitle">אפשר לבחור תוכנית אחרת או לייבא תוכנית בלשונית הוספה</div>
+                </div>`;
+            } else if (stage) {
+                stageIndex = Math.max(0, Math.min(stageIndex, slides.length - 1));
                 htmlBuffer = `
-                    <div class="stage-count">${stageIndex + 1} <span>מתוך ${slides.length}</span></div>
-                    <div class="stage-slide" id="stage-slide">${slideHtml(slides[stageIndex])}</div>
-                    ${renderStageChrome(slides)}`;
+                    ${renderStageChrome(slides)}
+                    <div class="stage-slide" id="stage-slide">${slideMarkup(slides[stageIndex], active, true)}</div>`;
             } else {
                 // Reordering is a list-view thing only — each unit (a single
                 // exercise, or a superset pair moving together) gets wrapped
@@ -6430,6 +6740,7 @@
             }
 
             displayZone.innerHTML = htmlBuffer;
+            syncStageNavigation(slides);
             displayZone.classList.toggle('stage', stage);
             displayZone.classList.toggle('is-editing', isEditingModeActive);
 
@@ -6486,7 +6797,15 @@
 
             const timer = setTimeout(() => {
                 cleanup();
-                if (!moved) beginDrag(e, unit, container, slides);
+                if (moved) return;
+                // Reordering is an edit — a held press while locked gets the
+                // same lock answer as every other control, not a silent no-op.
+                if (!isEditingModeActive) {
+                    displayNativeToast('🔒 לחץ על ✏️ ערוך כדי לשנות את הסדר');
+                    triggerHaptic(6);
+                    return;
+                }
+                beginDrag(e, unit, container, slides);
             }, DRAG_HOLD_MS);
         }
 
@@ -6571,6 +6890,13 @@
         // exercise array to match — each exercise object travels with its own
         // data (plan, history, notes), only its position in the array changes.
         function commitReorder(container, slides) {
+            // Safety net: a reorder is an edit — never commit one while locked,
+            // regardless of how the gesture got started.
+            if (!isEditingModeActive) {
+                renderWeeklyWorkoutDashboard();
+                return;
+            }
+
             const active = getActiveWorkout();
             if (!active) return;
 
@@ -6598,6 +6924,88 @@
             renderCoachUpdateCard();
             queueSync('/workouts', () => stateWorkouts);
         }
+
+        // This editor changes the selected programme. Saved sessions own separate
+        // snapshots and are never part of this operation or its sync write.
+        const removeExerciseDialog = document.getElementById('remove-exercise-dialog');
+        let pendingExerciseRemoval = null;
+
+        function requestExerciseRemoval(button, index) {
+            const workoutView = document.getElementById('view-workout');
+            if (!isEditingModeActive || workoutView.inert || !workoutView.classList.contains('active') ||
+                !workoutView.contains(button) || pendingExerciseRemoval || removeExerciseDialog.open) return;
+            const workout = getActiveWorkout();
+            const exercise = workout?.exercises?.[index];
+            if (!exercise) return;
+            // A mark from an unfinished past workout may be the only copy of
+            // performed work. Leave it available to the existing recovery flow.
+            if (exercise.completed && exercise.completedOn && exercise.completedOn !== todayKey() &&
+                !sessionLog.some(s => s.workoutId === workout.id && dayKeyOf(s.date) === dayKeyOf(exercise.completedOn))) {
+                displayNativeToast('יש סימון מאימון קודם שלא נשמר. בדוק שחזור בהגדרות לפני ההסרה.');
+                return;
+            }
+            clearTimeout(stageAdvanceTimer);
+            pendingExerciseRemoval = { workout, exercise };
+            document.getElementById('remove-exercise-name').textContent = exercise.name;
+            document.getElementById('remove-exercise-marked').hidden = !isCompletedToday(exercise);
+            removeExerciseDialog.returnValue = 'cancel';
+            button.focus({ preventScroll: true });
+            removeExerciseDialog.showModal();
+        }
+
+        removeExerciseDialog.addEventListener('close', () => {
+            const pending = pendingExerciseRemoval;
+            pendingExerciseRemoval = null;
+            const workoutView = document.getElementById('view-workout');
+            if (removeExerciseDialog.returnValue !== 'remove' || !pending || !isEditingModeActive ||
+                workoutView.inert || !workoutView.classList.contains('active') ||
+                getActiveWorkout() !== pending.workout) return;
+            if (syncOwner?.resolving.has('/workouts')) {
+                displayNativeToast('המתן לסיום בדיקת גרסאות התוכניות ונסה שוב.');
+                return;
+            }
+            const { workout, exercise } = pending;
+            const exercises = workout.exercises;
+            const index = exercises.indexOf(exercise);
+            if (index < 0) return;
+            const slides = buildSlides(exercises);
+            const slideIndex = slides.findIndex(slide => slide.includes(index));
+            const slide = slides[slideIndex];
+            const partnerIndex = slide.length === 2 ? slide.find(i => i !== index) : undefined;
+            const partner = exercises[partnerIndex];
+            // A surviving partner becomes a standalone exercise. Also avoid
+            // accidentally joining a legacy orphan to an adjacent pair when
+            // the exercise that previously separated them is removed.
+            if (partner) partner.superset = false;
+            const previous = slides[slideIndex - 1];
+            if (!partner && previous?.length === 1 && exercises[index - 1].superset && exercises[index + 1]?.superset) {
+                exercises[index - 1].superset = false;
+            }
+            const removedMark = isCompletedToday(exercise);
+            exercises.splice(index, 1);
+            if (removedMark && !stateWorkouts.some(w => w.exercises?.some(isCompletedToday))) endSessionClock();
+
+            clearTimeout(stageAdvanceTimer);
+            openNoteIndex = null;
+            sparkOpenIndex = null;
+            stagePairSelection = null;
+            const nextSlides = buildSlides(exercises);
+            const nearest = partner ? exercises.indexOf(partner) : Math.min(index, exercises.length - 1);
+            stageIndex = Math.max(0, nextSlides.findIndex(unit => unit.includes(nearest)));
+            invalidateIndexes();
+            renderWeeklyWorkoutDashboard();
+            rebuildChangesSummaryReport();
+            const container = document.getElementById('weekly-workout-container');
+            const heading = (viewMode === 'stage' ? container.querySelector('.workout-card h3') :
+                container.querySelector(`.workout-card[data-ex-index="${nearest}"] h3`)) || container.querySelector('.empty-state-title');
+            if (heading) {
+                heading.tabIndex = -1;
+                heading.focus({ preventScroll: true });
+            }
+            triggerHaptic(8);
+            queueSync('/workouts', () => stateWorkouts);
+            if (!syncOwner?.storageError) displayNativeToast('התרגיל הוסר מהאימון');
+        });
 
         function renderWorkoutProgress() {
             const wrap = document.getElementById('workout-progress');
@@ -6651,6 +7059,9 @@
 
         function endSessionClock() {
             const started = sessionClockStart();
+            pairRestStarted = new WeakMap();
+            stagePairSelection = null;
+            clearTimeout(stageAdvanceTimer);
             try { localStorage.removeItem('fitpro-session-start'); } catch (e) {}
             if (!started) return 0;
             const secs = Math.round((Date.now() - started) / 1000);
@@ -7339,7 +7750,7 @@
             queueSync('/workouts', () => stateWorkouts);
         }
 
-        function generateInlineExerciseRow(ex, index) {
+        function generateInlineExerciseRow(ex, index, compact = false) {
             const isDone = isCompletedToday(ex);
             // The question you actually ask mid-set: what did I lift last time?
             // No plan comparison here — that's the coach-update FAB's job now.
@@ -7438,7 +7849,7 @@
             // instead of beside it.
             const titleGroup = `
                 <div class="ex-title-group">
-                    <h3>${esc(ex.name)}</h3>
+                    <h3${compact ? ' tabindex="-1"' : ''}>${esc(ex.name)}</h3>
                     ${ex.demo ? `<a class="ex-icon-btn" href="${escAttr(ex.demo)}" target="_blank" rel="noopener noreferrer" aria-label="צפה בהדגמת התרגיל">${svgIcon('play', 15)}</a>` : ''}
                     <button class="ex-icon-btn ${ex.notes ? 'has-note' : ''}" id="note-icon-btn-${index}" onclick="toggleNoteEditor(${index})" aria-label="הערה לתרגיל">${svgIcon('note', 15)}</button>
                 </div>`;
@@ -7452,17 +7863,19 @@
             return `
                 <div class="workout-card ${isDone ? 'exercise-done' : ''}" data-ex-index="${index}" data-num="${index + 1}">
                     <div class="exercise-header-row">
-                        <div class="ex-toggle-group">
-                            <button class="complete-toggle ${isDone ? 'checked' : ''}" onclick="toggleExerciseComplete(${index})" aria-label="סמן כהושלם">
+                        ${compact ? '' : `<div class="ex-toggle-group">
+                            <button class="complete-toggle ${isDone ? 'checked' : ''}" onclick="toggleExerciseComplete(${index})" aria-label="סמן כהושלם" aria-pressed="${isDone}">
                                 ${isDone ? '✓' : ''}
                             </button>
                             <span class="ex-toggle-caption">${isDone ? 'הושלם' : 'הקש לסימון'}</span>
-                        </div>
+                        </div>`}
                         ${titleGroup}
                     </div>
                     ${noteRow}
                     ${selectors}
+                    ${compact ? `<button type="button" class="complete-toggle pair-complete ${isDone ? 'checked' : ''}" onclick="toggleExerciseComplete(${index})" aria-pressed="${isDone}" aria-label="סמן כהושלם">${isDone ? '✓ בוצע' : 'סמן כבוצע'}</button>` : ''}
                     ${prevRow}
+                    <button type="button" class="remove-exercise-btn" onclick="requestExerciseRemoval(this, ${index})">${svgIcon('trash', 16)} הסר מהאימון</button>
                 </div>`;
         }
 
@@ -8957,6 +9370,9 @@
             const list = () => data && typeof data === 'object' ? Object.values(copySync(data)).filter(row => row && typeof row === 'object') : [];
             if (path === '/workouts') {
                 stateWorkouts = list().sort((a,b) => new Date(a.date) - new Date(b.date));
+                // Firebase omits empty children on round-trip; the programme
+                // record survives even when its final exercise was removed.
+                stateWorkouts.forEach(w => { if (w.exercises == null) w.exercises = []; });
                 migrateWorkoutData(stateWorkouts); // adapt for this UI only, no boot write
                 openNoteIndex = null; sparkOpenIndex = null; renamingWorkoutId = null;
             } else if (path === '/sessions') {
@@ -9095,6 +9511,41 @@
                 }
             }
         });
+    </script>
+    <script>
+        /* Bottom-inset arbitration.
+           The bar reserves env(safe-area-inset-bottom) so its surface can run
+           under the iPhone home indicator. That reserve is honest only when the
+           page itself reaches the screen's bottom edge. Where an outer shell
+           (a browser toolbar or an app wrapper's own bottom bar) already holds
+           that edge, the same reserve reads as an empty strip, so it is dropped:
+           the gesture area there belongs to the outer shell, not the page. */
+        (function () {
+            var probe = null;
+            function updateBottomInset() {
+                var tabs = document.querySelector('.fitpro-tabs');
+                if (!tabs || !document.body) return;
+                if (!probe) {
+                    probe = document.createElement('div');
+                    probe.setAttribute('aria-hidden', 'true');
+                    probe.style.cssText = 'position:fixed;bottom:0;left:0;width:0;height:0;' +
+                        'padding-bottom:var(--safe-bottom);box-sizing:content-box;' +
+                        'visibility:hidden;pointer-events:none;';
+                    document.body.appendChild(probe);
+                }
+                var inset = probe.offsetHeight;
+                var gap = window.screen.height - tabs.getBoundingClientRect().bottom;
+                document.body.classList.toggle('bottom-inset-external', gap > inset + 8);
+            }
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', updateBottomInset);
+            } else {
+                updateBottomInset();
+            }
+            window.addEventListener('load', updateBottomInset);
+            window.addEventListener('resize', updateBottomInset);
+            window.addEventListener('orientationchange', function () { setTimeout(updateBottomInset, 250); });
+        })();
     </script>
 </body>
 </html>
