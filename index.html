@@ -125,7 +125,7 @@
                reserve room for it: 40px control + 16px padding + 2px border,
                plus the gap it sits above the edge. Derived here once so the
                reservation can't drift from the element's real size. */
-            --timer-h: 58px;
+            --timer-h: 112px;
             --timer-gap: var(--s3);
             --timer-clearance: calc(var(--timer-h) + var(--timer-gap) + var(--s3));
 
@@ -593,6 +593,64 @@
 
         /* Reset stays quiet — it undoes, it shouldn't invite */
         .timer-btn.timer-reset { opacity: 0.7; }
+
+
+        /* One-tap "same as last time", inline in the reference strip */
+        .last-same {
+            position: relative;
+            margin-inline-start: auto;
+            flex-shrink: 0;
+            min-height: 32px;
+            padding: 0 var(--s3);
+            border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+            border-radius: var(--r-pill);
+            background: var(--accent-wash);
+            color: var(--accent);
+            font-family: inherit;
+            font-size: var(--t-xs);
+            font-weight: 700;
+            cursor: pointer;
+        }
+        /* 32px to the eye, 44px to the finger */
+        .last-same::after { content: ''; position: absolute; inset: -6px -4px; }
+        .last-same:active { transform: scale(0.96); }
+        .last-same:disabled { opacity: 0.6; cursor: default; background: transparent; border-color: var(--rule); color: var(--ink-faint); }
+        .last-same[hidden] { display: none; }
+        .last-same + .last-time-arrow,
+        .last-same + .spark { margin-inline-start: var(--s2); }
+        .last-time:has(.last-same[hidden]) .last-time-arrow { margin-inline-start: auto; }
+
+        /* Rest presets in the floating timer */
+        .timer-card { border-radius: 28px; }
+        .rest-presets {
+            display: flex;
+            justify-content: center;
+            gap: var(--s2);
+            margin-top: var(--s2);
+        }
+        .rest-chip {
+            flex: 1;
+            min-width: 56px;
+            min-height: 44px;
+            padding: 0 var(--s3);
+            border: 1px solid var(--rule);
+            border-radius: var(--r-pill);
+            background: var(--surface-2);
+            color: var(--ink-soft);
+            font-family: var(--mono);
+            font-size: var(--t-sm);
+            font-weight: 700;
+            cursor: pointer;
+            font-variant-numeric: tabular-nums;
+        }
+        .rest-chip:active { transform: scale(0.95); }
+        .rest-chip.selected {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: var(--accent-ink);
+        }
+        .timer-card.rest-done { border-color: var(--done); box-shadow: var(--shadow-3), 0 0 0 4px color-mix(in srgb, var(--done) 28%, transparent); }
+        .timer-card.rest-done .timer-display { color: var(--done); }
 
         /* ============ The rail ============ */
 
@@ -3237,6 +3295,8 @@
             font-weight: 500;
             text-align: center;
             z-index: 5000;
+            /* Toasts sit over the floating timer; taps must reach the buttons beneath */
+            pointer-events: none;
             box-shadow: var(--shadow-3);
             animation: toast-in 0.3s var(--ease-pop),
                        toast-out 0.3s ease-in 2.1s forwards;
@@ -3314,6 +3374,36 @@
                 transition-duration: 0.01ms !important;
             }
         }
+        .sync-review, #sync-dialog {
+            color: var(--ink);
+            background: var(--surface-1);
+            border: 1px solid var(--rule);
+            border-radius: var(--r-md);
+            text-align: start;
+        }
+        header .status-dot.sync-attention { background: var(--alert); box-shadow: none; }
+        #sync-dialog [data-use-device] { border-color: var(--alert); }
+        #sync-dialog summary small { color: var(--ink-soft); margin-inline-start: 5px; }
+        .sync-review { border-inline-start: 4px solid var(--alert); padding: 12px; margin: 0 0 12px; }
+        .sync-review p, #sync-dialog p { line-height: 1.45; margin: 6px 0 10px; }
+        .sync-review-actions:not([hidden]), .sync-review-list > div {
+            display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+        }
+        .sync-review-list > div { margin: 6px 0; justify-content: space-between; }
+        .sync-review-actions:not([hidden]) { margin-top: 8px; }
+        .sync-review button, #sync-dialog button {
+            color: var(--ink); background: var(--surface-2); border: 1px solid var(--rule);
+            font: inherit; border-radius: var(--r-sm); min-height: 44px; padding: 5px 10px; cursor: pointer;
+        }
+        #sync-dialog { position: fixed; inset: 0; margin: auto; width: min(calc(100% - 24px), 480px);
+            max-height: 85dvh; padding: 16px; overflow: auto; z-index: 5000; }
+        #sync-dialog::backdrop { background: rgb(0 0 0 / 58%); }
+        #sync-dialog h2 { margin: 0; font-size: 1.15rem; }
+        #sync-dialog details { margin: 8px 0; border: 1px solid var(--rule); border-radius: var(--r-sm); padding: 8px; }
+        #sync-dialog summary { cursor: pointer; min-height: 30px; }
+        #sync-dialog pre { max-height: 24dvh; overflow: auto; text-align: left; font-size: .8rem; }
+        #sync-dialog [data-close-review] { margin-top: 10px; }
+
     </style>
 </head>
 <body>
@@ -3337,6 +3427,29 @@
                     </div>
                     <div class="status-dot"></div>
                 </header>
+
+                <section id="sync-review" class="sync-review" aria-label="מצב סנכרון" hidden>
+                    <strong>סנכרון הנתונים</strong>
+                    <p role="status"></p>
+                    <div class="sync-review-list"></div>
+                    <div class="sync-review-actions">
+                        <button type="button" data-sync-recover onclick="recoverOldWorkoutOnRequest()">בדיקת אימון שלא נסגר</button>
+                        <button type="button" data-sync-retry onclick="retrySyncFromPanel()">בדוק שוב</button>
+                        <button type="button" data-sync-export onclick="exportSyncJournal()">ייצוא גיבוי</button>
+                    </div>
+                </section>
+                <dialog id="sync-dialog" aria-labelledby="sync-dialog-title">
+                    <h2 id="sync-dialog-title">בדיקת גרסאות</h2>
+                    <p role="status"></p>
+                    <details><summary>הגרסה במכשיר <small data-sync-device-summary></small></summary><pre data-device-json dir="ltr"></pre></details>
+                    <details><summary>הגרסה בענן <small data-sync-cloud-summary></small></summary><pre data-cloud-json dir="ltr"></pre></details>
+                    <div class="sync-review-actions" data-sync-actions hidden>
+                        <button type="button" data-use-cloud>השתמש בגרסת הענן</button>
+                        <button type="button" data-use-device>החלף בענן בגרסת המכשיר</button>
+                        <button type="button" data-export-both>ייצוא שתי הגרסאות</button>
+                    </div>
+                    <button type="button" data-close-review autofocus>סגור בלי לבחור</button>
+                </dialog>
 
                 <!-- VIEW 1: WEEKLY WORKOUT CORE -->
                 <div id="view-workout" class="tab-view active">
@@ -3574,6 +3687,11 @@
             <div class="timer-display" id="stopwatch-clock">00:00</div>
             <button class="timer-btn timer-reset" onclick="resetStopwatch()" aria-label="אפס מנוחה"><span data-icon="rotate" data-icon-size="16"></span></button>
         </div>
+        <div class="rest-presets" role="group" aria-label="זמן מנוחה בשניות">
+            <button class="rest-chip" data-rest="60" onclick="setRestPreset(60)" aria-pressed="false" aria-label="מנוחה 60 שניות">60</button>
+            <button class="rest-chip" data-rest="90" onclick="setRestPreset(90)" aria-pressed="false" aria-label="מנוחה 90 שניות">90</button>
+            <button class="rest-chip" data-rest="120" onclick="setRestPreset(120)" aria-pressed="false" aria-label="מנוחה 120 שניות">120</button>
+        </div>
     </div>
 
     <!-- COACH-UPDATE FAB — the signature loop, tucked into a button that only
@@ -3692,13 +3810,16 @@
 
         // ID tokens live an hour; trade the long-lived refresh token for a new one
         async function refreshIdToken() {
-            if (!authState.refreshToken) return null;
+            const started = authState;
+            if (!started.refreshToken) return null;
             const r = await fetch(`${TOKEN_API}?key=${FIREBASE_API_KEY}`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                body: `grant_type=refresh_token&refresh_token=${encodeURIComponent(authState.refreshToken)}`
+                body: `grant_type=refresh_token&refresh_token=${encodeURIComponent(started.refreshToken)}`,
+                signal: AbortSignal.timeout(12000)
             });
             const data = await r.json();
+            if (started !== authState) return null;
             if (!r.ok) {
                 // The refresh token was revoked or the account was removed
                 console.warn('Refresh rejected:', data);
@@ -3716,6 +3837,9 @@
         }
 
         function signOut() {
+            closeSyncReview(syncOwner);
+            endSync();
+            setEditorLocked(true);
             authState = { uid: null, email: null, idToken: null, refreshToken: null, expiresAt: 0 };
             try { localStorage.removeItem('fitpro-auth'); } catch (e) {}
             stateWorkouts = [];
@@ -3736,7 +3860,11 @@
         }
 
         async function confirmSignOut() {
-            if (!confirm('להתנתק? הנתונים נשארים בענן ויחזרו בהתחברות הבאה.')) return;
+            if (syncOwner?.storageError) {
+                displayNativeToast('ייצא גיבוי לפני יציאה. ייתכן ששינויים לא נשמרו במכשיר.');
+                return;
+            }
+            if (!confirm('להתנתק? שינויים שממתינים לסנכרון יישארו במכשיר עד שתתחבר שוב לאותו חשבון.')) return;
             signOut();
             displayNativeToast('👋 התנתקת');
         }
@@ -3745,14 +3873,13 @@
         async function restoreSession() {
             let saved = null;
             try { saved = JSON.parse(localStorage.getItem('fitpro-auth')); } catch (e) {}
-            if (!saved || !saved.refreshToken) return false;
+            if (!saved || typeof saved.uid !== 'string' || !saved.uid || !saved.refreshToken) return false;
 
             authState.uid = saved.uid;
             authState.email = saved.email;
             authState.refreshToken = saved.refreshToken;
 
-            const token = await refreshIdToken();
-            return !!token;
+            try { return !!await refreshIdToken(); } catch (e) { return !!authState.uid; }
         }
 
         // ============ AUTH GATE UI ============
@@ -3811,9 +3938,9 @@
                     await signIn(email, password);
                 }
                 document.getElementById('auth-password').value = '';
-                hideAuthGate();
                 triggerHaptic(12);
                 await bootWorkoutData();
+                if (authState.uid) hideAuthGate();
             } catch (e) {
                 setAuthMessage(e.message);
                 triggerHaptic([20, 40, 20]);
@@ -4125,6 +4252,60 @@
         // The elapsed time is derived from the wall clock, never from a counter.
         // Date.now() keeps advancing while the app is backgrounded, so this
         // formula is inherently background-safe — nothing needs to "catch up".
+        // Rest presets: 0 = plain count-up stopwatch, otherwise count down from N.
+        // The choice is remembered on this device and is also what auto-rest uses.
+        const REST_PRESETS = [60, 90, 120];
+        let restTarget = 0;
+        try {
+            const savedRest = parseInt(localStorage.getItem('fitpro-rest-preset'), 10);
+            if (REST_PRESETS.includes(savedRest)) restTarget = savedRest;
+        } catch (e) {}
+
+        function renderRestPresets() {
+            document.querySelectorAll('.rest-chip').forEach(btn => {
+                const on = parseInt(btn.dataset.rest, 10) === restTarget;
+                btn.classList.toggle('selected', on);
+                btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+            });
+        }
+
+        // Tap a preset: start resting for that long. Tap the selected one again
+        // to go back to the count-up stopwatch.
+        function setRestPreset(sec) {
+            triggerHaptic(8);
+            const widget = document.getElementById('timer-widget');
+            widget?.classList.remove('rest-done');
+            if (restTarget === sec) {
+                restTarget = 0;
+                try { localStorage.removeItem('fitpro-rest-preset'); } catch (e) {}
+                resetStopwatch();
+            } else {
+                restTarget = sec;
+                try { localStorage.setItem('fitpro-rest-preset', String(sec)); } catch (e) {}
+                resetStopwatch();
+                toggleStopwatch();
+            }
+            renderRestPresets();
+        }
+
+        function finishRest() {
+            clearInterval(stopwatchInterval);
+            stopwatchPausedAt = 0;
+            stopwatchStartTimestamp = 0;
+            isStopwatchRunning = false;
+            const btn = document.getElementById('stopwatch-toggle-btn');
+            if (btn) btn.innerHTML = svgIcon('play', 18);
+            saveStopwatchState();
+            syncTimerRunningState();
+            const widget = document.getElementById('timer-widget');
+            if (widget) {
+                widget.classList.add('rest-done');
+                setTimeout(() => widget.classList.remove('rest-done'), 4000);
+            }
+            triggerHaptic([200, 100, 200]);
+            displayNativeToast('⏱️ המנוחה הסתיימה');
+        }
+
         function getStopwatchElapsed() {
             if (isStopwatchRunning) {
                 return stopwatchPausedAt + Math.floor((Date.now() - stopwatchStartTimestamp) / 1000);
@@ -4140,6 +4321,12 @@
 
             const elapsed = getStopwatchElapsed();
 
+            if (restTarget && isStopwatchRunning && elapsed >= restTarget) {
+                finishRest();
+                updateStopwatchDisplay();
+                return;
+            }
+
             // A rest that's still running at 10 minutes was left going by
             // accident — reset it instead of letting it silently climb for
             // the rest of the workout.
@@ -4149,8 +4336,9 @@
                 return;
             }
 
-            const minutes = Math.floor(elapsed / 60);
-            const seconds = elapsed % 60;
+            const shown = restTarget ? Math.max(0, restTarget - elapsed) : elapsed;
+            const minutes = Math.floor(shown / 60);
+            const seconds = shown % 60;
             clock.textContent = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
         }
 
@@ -4222,6 +4410,7 @@
                 if (btn) btn.innerHTML = svgIcon('play', 18);
             }
 
+            renderRestPresets();
             syncTimerRunningState();
             updateStopwatchDisplay();
         }
@@ -4256,6 +4445,14 @@
             document.getElementById('view-menu-wrap')?.classList.remove('open');
         }
 
+        // Weight and reps are logging, not configuration. They stay open on any
+        // exercise that isn't ticked off yet, so a set can be logged without
+        // switching edit mode on first. A ticked exercise is locked again until
+        // edit mode is on, which is what the lock was protecting.
+        function canLog(ex) {
+            return isEditingModeActive || !!(ex && !isCompletedToday(ex));
+        }
+
         function toggleEditMode() {
             isEditingModeActive = !isEditingModeActive;
             triggerHaptic(isEditingModeActive ? 15 : [10, 30, 10]);
@@ -4278,7 +4475,9 @@
             // onto the container, so both have to be kept in step — otherwise
             // leaving edit mode leaves the fields looking editable.
             document.querySelectorAll('.inline-stepper').forEach(el => {
-                el.classList.toggle('is-editing', isEditingModeActive);
+                const card = el.closest('.workout-card');
+                const open = isEditingModeActive || !!(card && !card.classList.contains('exercise-done'));
+                el.classList.toggle('is-editing', open);
             });
 
             // Per-set inputs: CSS handles the add/delete buttons' visibility, but
@@ -4405,6 +4604,7 @@
         function recoverUnfinishedWorkout() {
             const today = todayKey();
             const recovered = [];
+            let cleared = false;
 
             stateWorkouts.forEach(w => {
                 const strays = (w.exercises || []).filter(
@@ -4439,10 +4639,11 @@
                         });
                     }
                     list.forEach(ex => { ex.completed = false; delete ex.completedOn; });
+                    cleared = true;
                 });
             });
 
-            if (recovered.length === 0) return false;
+            if (recovered.length === 0) return cleared;
 
             sessionLog.push(...recovered);
             invalidateIndexes();
@@ -4450,45 +4651,6 @@
             const count = recovered.reduce((n, s) => n + s.entries.length, 0);
             console.log(`🛟 Recovered ${recovered.length} unfinished workout(s), ${count} exercises`);
             displayNativeToast(`🛟 שוחזר אימון שלא נסגר · ${count} תרגילים נרשמו ביומן`);
-            return true;
-        }
-
-        // Programmes imported before this behaviour existed have no session for
-        // the day the trainer ran them, so every block looks one workout short.
-        // Reconstruct them once, from the plan itself.
-        function backfillTrainerSessions() {
-            const added = [];
-
-            stateWorkouts.forEach(w => {
-                if (!w.id || !w.exercises || !w.exercises.length) return;
-
-                const exists = sessionLog.some(sn =>
-                    sn.workoutId === w.id && dayKeyOf(sn.date) === dayKeyOf(w.date));
-                if (exists) return;
-
-                added.push({
-                    id: 'sess-tr-' + new Date(w.date).getTime(),
-                    date: w.date,
-                    workoutId: w.id,
-                    durationSec: 0,
-                    withTrainer: true,
-                    backfilled: true,
-                    entries: w.exercises.map(ex => {
-                        const p = planOf(ex);
-                        return {
-                            name: ex.name,
-                            weight: p.weight, reps: p.reps, sets: p.sets,
-                            planWeight: p.weight, planReps: p.reps, planSets: p.sets
-                        };
-                    })
-                });
-            });
-
-            if (!added.length) return false;
-
-            sessionLog.push(...added);
-            invalidateIndexes();
-            console.log(`📗 Recorded ${added.length} trainer session(s) from imported programmes`);
             return true;
         }
 
@@ -4632,13 +4794,13 @@
             renderWorkoutPickerSheet();
             triggerHaptic(8);
             displayNativeToast('🗑️ התוכנית נמחקה');
-            queueSync('/workouts', () => stateWorkouts);
-            syncToCloud('/activeWorkoutId', activeWorkoutId || '');
+            syncBatch([['/workouts', stateWorkouts], ['/activeWorkoutId', activeWorkoutId]]);
         }
 
         function enableManualInput(elementId) {
-            // Values are read-only until edit mode is explicitly turned on.
-            if (!isEditingModeActive) {
+            // Locked once the exercise is ticked, unless edit mode is on.
+            const idx = parseInt(String(elementId).split('-').pop(), 10);
+            if (!canLog(getActiveWorkout()?.exercises?.[idx])) {
                 displayNativeToast('🔒 לחץ על ✏️ ערוך כדי לשנות נתונים');
                 triggerHaptic(6);
                 return;
@@ -4671,7 +4833,7 @@
 
         async function saveManualInputValue(exerciseIndex, field, value) {
             // Safety net: refuse the write no matter how this was triggered
-            if (!isEditingModeActive) {
+            if (!canLog(getActiveWorkout()?.exercises?.[exerciseIndex])) {
                 renderWeeklyWorkoutDashboard();
                 return;
             }
@@ -4724,26 +4886,7 @@
         // write carries the whole array, so coalescing rapid changes into one
         // request is both safer and cheaper.
         const pendingWrites = new Map();
-
-        function queueSync(path, getData, delay = 400) {
-            const existing = pendingWrites.get(path);
-            if (existing) clearTimeout(existing);
-            pendingWrites.set(path, setTimeout(() => {
-                pendingWrites.delete(path);
-                syncToCloud(path, getData());
-            }, delay));
-        }
-
-        // Anything queued should still go out if the app is being backgrounded
-        function flushPendingWrites() {
-            pendingWrites.forEach((timer, path) => {
-                clearTimeout(timer);
-                if (path === '/workouts') syncToCloud(path, stateWorkouts);
-                else if (path === '/sessions') syncToCloud(path, sessionLog);
-                else if (path === '/bodyweight') syncToCloud(path, bodyWeightLog);
-            });
-            pendingWrites.clear();
-        }
+        setEditorLocked(true);
 
         // Ticking an exercise changes two classes on one card. Rebuilding the
         // whole list to express that destroys and recreates every card — inputs,
@@ -4754,6 +4897,13 @@
             if (!card) return false;
 
             card.classList.toggle('exercise-done', isDone);
+
+            // Ticking an exercise locks its numbers again (unless edit mode is on)
+            const logOpen = isEditingModeActive || !isDone;
+            card.querySelectorAll('.inline-stepper').forEach(el => el.classList.toggle('is-editing', logOpen));
+            card.querySelectorAll('.inline-edit-input.active').forEach(el => el.classList.remove('active'));
+            const sameBtn = card.querySelector('.last-same');
+            if (sameBtn) sameBtn.hidden = !logOpen;
 
             const toggle = card.querySelector('.complete-toggle');
             if (toggle) {
@@ -4833,7 +4983,7 @@
         }
 
         async function modifyMetric(exerciseIndex, field, delta) {
-            if (!isEditingModeActive) {
+            if (!canLog(getActiveWorkout()?.exercises?.[exerciseIndex])) {
                 // Safety net: don't mutate data if edit mode isn't actually on,
                 // regardless of how this got triggered
                 displayNativeToast('🔒 לחץ על ✏️ ערוך כדי לשנות נתונים');
@@ -4906,6 +5056,8 @@
             // label plain.
             const label = stepper?.querySelector('.stepper-label');
             if (label) label.textContent = field === 'weight' ? 'משקל' : 'חזרות × סטים';
+
+            if (card) refreshSameAsLast(card, ex);
 
             // The against-last-time arrow is also a function of the weight, so it
             // has to move with it rather than waiting for the next full render
@@ -6357,14 +6509,8 @@
             renderWeeklyWorkoutDashboard();
             renderSessionHistory();
 
-            // Both writes go out together; the local backup inside syncToCloud
-            // means nothing is at risk if either one fails.
-            // Finishing is deliberate — send now, and drop queued tick writes
-            // since this snapshot supersedes them.
-            pendingWrites.forEach(t => clearTimeout(t));
-            pendingWrites.clear();
-            syncToCloud('/sessions', sessionLog);
-            syncToCloud('/workouts', stateWorkouts);
+            syncBatch([['/sessions',sessionLog],['/workouts',stateWorkouts]]);
+            if (syncOwner?.storageError) return;
 
             const vol = Math.round(sessionVolume(session));
             displayNativeToast(`🏁 האימון נשמר · ${done} תרגילים · ${vol.toLocaleString()} ק"ג נפח`);
@@ -6909,6 +7055,56 @@
             renderWeeklyWorkoutDashboard();
         }
 
+        function matchesLastTime(ex, prev) {
+            if (hasSetLog(prev)) {
+                if (!hasSetLog(ex) || ex.setLog.length !== prev.setLog.length) return false;
+                return prev.setLog.every((s, i) => Number(s.weight) === Number(ex.setLog[i].weight) && Number(s.reps) === Number(ex.setLog[i].reps));
+            }
+            if (hasSetLog(ex)) return false;
+            return Number(ex.weight) === Number(prev.weight) && Number(ex.reps) === Number(prev.reps)
+                && Number(ex.sets) === Number(prev.sets ?? ex.sets);
+        }
+
+        // paintMetric repaints in place, so the button must follow the numbers
+        function refreshSameAsLast(cardEl, ex) {
+            const btn = cardEl.querySelector('.last-same');
+            const prev = lastPerformedFor(ex.name);
+            if (!btn || !prev) return;
+            const same = matchesLastTime(ex, prev);
+            btn.disabled = same;
+            btn.textContent = same ? '✓ זהה' : '↺ כמו קודם';
+        }
+
+        // One tap: use what was lifted last time for this exercise
+        function applyLastTime(index) {
+            const active = getActiveWorkout();
+            const ex = active?.exercises?.[index];
+            if (!ex || !canLog(ex)) return;
+            const prev = lastPerformedFor(ex.name);
+            if (!prev || matchesLastTime(ex, prev)) return;
+
+            if (!ex.history) ex.history = [];
+            ex.history.push({ date: new Date().toISOString(), sets: ex.sets, reps: ex.reps, weight: ex.weight });
+
+            if (hasSetLog(prev)) {
+                ex.setLog = prev.setLog.map(s => ({ weight: s.weight, reps: s.reps }));
+                syncScalarFromSetLog(ex);
+            } else {
+                delete ex.setLog;
+                ex.weight = Number(prev.weight) || 0;
+                ex.reps = Math.max(1, Number(prev.reps) || 1);
+                if (Number(prev.sets) >= 1) ex.sets = Number(prev.sets);
+            }
+
+            invalidateIndexes();
+            triggerHaptic(8);
+            displayNativeToast('↺ הועתק מהפעם הקודמת');
+            renderWeeklyWorkoutDashboard();
+            rebuildChangesSummaryReport();
+            renderCoachUpdateCard();
+            queueSync('/workouts', () => stateWorkouts);
+        }
+
         function generateInlineExerciseRow(ex, index) {
             const isDone = isCompletedToday(ex);
             // The question you actually ask mid-set: what did I lift last time?
@@ -6934,10 +7130,12 @@
                     ? prev.setLog.map(s => `${s.weight}×${s.reps}`).join(' · ')
                     : `${prev.weight} · ${prev.reps}×${prev.sets}`;
                 const trailer = spark || `<span class="last-time-arrow">${arrow}</span>`;
+                const same = matchesLastTime(ex, prev);
                 prevRow = `
                     <div class="last-time ${dir}" onclick="toggleSpark(${index})" role="button" tabindex="0" aria-label="הצג מגמה">
                         <span class="last-time-label">${gapLabel}</span>
                         <span class="last-time-figs">${figs}</span>
+                        <button class="last-same" ${canLog(ex) ? '' : 'hidden'} ${same ? 'disabled' : ''} onclick="event.stopPropagation(); applyLastTime(${index})" aria-label="העתק מהפעם הקודמת">${same ? '✓ זהה' : '↺ כמו קודם'}</button>
                         ${trailer}
                     </div>`;
             }
@@ -6981,14 +7179,14 @@
             } else {
                 selectors = `
                     <div class="card-selectors">
-                        <div class="inline-stepper ${isEditingModeActive ? 'is-editing' : ''}">
+                        <div class="inline-stepper ${canLog(ex) ? 'is-editing' : ''}">
                             <span class="stepper-label">משקל</span>
                             <button class="ctrl-btn" onclick="modifyMetric(${index}, 'weight', -0.5)" aria-label="הפחת חצי קילו">−</button>
                             <input type="number" step="0.5" id="inp-w-${index}" class="inline-edit-input" value="${ex.weight}" inputmode="decimal" onblur="saveManualInputValue(${index}, 'weight', this.value)">
                             <span class="step-value weight" onclick="enableManualInput('inp-w-${index}')">${ex.weight} <small>ק"ג</small></span>
                             <button class="ctrl-btn" onclick="modifyMetric(${index}, 'weight', 0.5)" aria-label="הוסף חצי קילו">+</button>
                         </div>
-                        <div class="inline-stepper ${isEditingModeActive ? 'is-editing' : ''}">
+                        <div class="inline-stepper ${canLog(ex) ? 'is-editing' : ''}">
                             <span class="stepper-label">חזרות × סטים</span>
                             <button class="ctrl-btn" onclick="modifyMetric(${index}, 'reps', -1)" aria-label="הפחת חזרה">−</button>
                             <input type="number" id="inp-r-${index}" class="inline-edit-input" value="${ex.reps}" inputmode="numeric" onblur="saveManualInputValue(${index}, 'reps', this.value)">
@@ -7226,7 +7424,11 @@
             let name = str
                 .replace(match[0], '')
                 .replace(/\(\d+\.?\d*\)?/g, '')
-                .replace(/^.*?-\s*/, '')
+                // only a leading list marker ("1 - ", "2.", "3)") is noise; a hyphen
+                // inside the name ("T-Bar Row", "Push-up") must survive
+                .replace(/^\s*\d+\s*[-–.)]\s*/, '')
+                .replace(/^\s*[-–]\s*/, '')
+                .replace(/\s{2,}/g, ' ')
                 .trim(); 
             
             return name.length > 1 ? { 
@@ -7297,6 +7499,7 @@
             const alreadyToday = sessionLog.some(s =>
                 s.workoutId === newId || (s.withTrainer && dayKeyOf(s.date) === dayKeyOf(now)));
 
+            const changes = [['/workouts',stateWorkouts],['/activeWorkoutId',activeWorkoutId]];
             if (pendingImportKind !== 'excel' && !alreadyToday && temporaryStagedWorkout.length) {
                 sessionLog.push({
                     id: 'sess-' + Date.now(),
@@ -7317,11 +7520,11 @@
                     }))
                 });
                 invalidateIndexes();
-                syncToCloud('/sessions', sessionLog);
+                changes.push(['/sessions',sessionLog]);
             }
-            
-            const synced = await syncToCloud('/workouts', stateWorkouts);
-            syncToCloud('/activeWorkoutId', activeWorkoutId);
+            const syncStarted = syncOwner;
+            const synced = await syncBatch(changes);
+            if (!ownsSync(syncStarted)) return;
             invalidateIndexes();
             pendingImportKind = 'paste';
             toggleReviewSheet(false);
@@ -7329,7 +7532,7 @@
             renderWeeklyWorkoutDashboard();
             rebuildChangesSummaryReport();
             switchTab('view-workout', document.querySelectorAll('.nav-tab')[0]);
-            displayNativeToast(synced ? '✅ האימון נשמר וסונכרן לענן!' : '💾 האימון נשמר במכשיר - יסתנכרן כשהחיבור יחזור');
+            displayNativeToast(synced ? '✅ האימון נשמר וסונכרן לענן' : syncOwner?.storageError ? 'השמירה במכשיר נכשלה. ייצא גיבוי.' : 'האימון נשמר במכשיר. בדוק את מצב הסנכרון.');
         }
 
         // ============ SAFETY ============
@@ -7921,174 +8124,444 @@
         }
 
         // ============ CLOUD SYNC ============
-        // Every record lives under the signed-in user's own subtree, and every
-        // request carries a short-lived ID token. The rules reject anything else.
-        async function authedUrl(path) {
-            if (!authState.uid) return null;
-            const token = await getValidIdToken();
-            if (!token) return null;
-            return `${FIREBASE_DB_ROOT}/fitpro/${authState.uid}${path}.json?auth=${token}`;
+        // Firebase data stays at the existing four paths. Only this device holds a journal.
+        const BACKUP_PATHS = ['/workouts', '/sessions', '/bodyweight', '/activeWorkoutId'];
+        const SYNC_NAMES = { '/workouts': 'תוכניות אימון', '/sessions': 'יומן אימונים',
+            '/bodyweight': 'משקל גוף', '/activeWorkoutId': 'תוכנית נבחרת' };
+        let syncOwner = null;
+        const copySync = data => JSON.parse(JSON.stringify(data));
+        const ownsSync = ctx => !!ctx && syncOwner === ctx && authState === ctx.auth && authState.uid === ctx.uid;
+        const syncAmount = (path, data) => path === '/activeWorkoutId' ? (data || null)
+            : (Array.isArray(data) && !data.length ? null : data);
+
+        // RTDB omits null/empty children and can render numeric-key dictionaries as arrays.
+        // Only use this comparison to verify a write's payload, never as a version check.
+        function firebaseValue(data) {
+            if (data === null || typeof data !== 'object') return data;
+            const children = Object.keys(data).sort().flatMap(k => {
+                const child = firebaseValue(data[k]);
+                return child == null ? [] : [[k, child]];
+            });
+            return children.length ? Object.fromEntries(children) : null;
         }
-
-        async function syncFromCloud(path) {
-            try {
-                const url = await authedUrl(path);
-                if (!url) return null;
-
-                setSyncStatus(true);
-                const r = await fetch(url, {
-                    method: 'GET',
-                    headers: { 'Content-Type': 'application/json' }
-                });
-                setSyncStatus(false);
-
-                if (r.status === 401 || r.status === 403) {
-                    // Token went stale mid-flight — refresh once and try again
-                    const fresh = await refreshIdToken();
-                    if (!fresh) return null;
-                    const retryUrl = await authedUrl(path);
-                    if (!retryUrl) return null;
-                    const r2 = await fetch(retryUrl);
-                    return r2.ok ? await r2.json() : null;
-                }
-
-                return r.ok ? await r.json() : null;
-            } catch (e) { 
-                setSyncStatus(false);
-                console.error('Sync error:', e);
-                return null; 
-            }
+        const sameSyncValue = (a, b) => JSON.stringify(firebaseValue(a)) === JSON.stringify(firebaseValue(b));
+        function knownShape(path, data) {
+            if (data === null) return true;
+            if (path === '/activeWorkoutId') return typeof data === 'string';
+            if (typeof data !== 'object') return false;
+            return Object.keys(data).every((k, n) => k === String(n) && data[k] &&
+                typeof data[k] === 'object' && !Array.isArray(data[k]));
         }
-        
-        async function syncToCloud(path, data, isRetry = false) {
-            if (!authState.uid) return false;
-
+        function backupKey(path = '/workouts') {
+            const base = authState.uid ? `fitpro-backup-${authState.uid}` : 'fitpro-backup';
+            return path === '/workouts' ? base : `${base}-${path.slice(1)}`;
+        }
+        function cacheKey(ctx, path) { return `${ctx.key}:read:${path}`; }
+        function journal(ctx, entries, imported = ctx.imported) {
             try {
-                const url = await authedUrl(path);
-                if (!url) {
-                    saveLocalBackup(path, data);
-                    markPendingSync(path);
-                    return false;
-                }
-
-                setSyncStatus(true);
-                const response = await fetch(url, {
-                    method: 'PUT', 
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(data)
-                });
-                setSyncStatus(false);
-
-                // Always keep a local backup regardless of cloud outcome
-                saveLocalBackup(path, data);
-
-                if (!response.ok) {
-                    // An expired token is recoverable — refresh and retry once
-                    if ((response.status === 401 || response.status === 403) && !isRetry) {
-                        const fresh = await refreshIdToken();
-                        if (fresh) return syncToCloud(path, data, true);
-                    }
-                    console.error('Firebase rejected write:', response.status, await response.text().catch(() => ''));
-                    markPendingSync(path);
-                    displayNativeToast(`⚠️ נשמר מקומית - הענן דחה את השמירה (${response.status})`);
-                    return false;
-                }
-
-                clearPendingSync();
+                localStorage.setItem(ctx.key, JSON.stringify({ version: 1, imported, entries }));
+                ctx.entries = entries;
+                ctx.imported = imported;
                 return true;
-            } catch (e) { 
-                setSyncStatus(false);
-                saveLocalBackup(path, data);
-                markPendingSync(path);
-
-                // One automatic retry after a short delay for transient network blips
-                if (!isRetry) {
-                    console.warn('Sync failed, retrying once in 2s...', e);
-                    await new Promise(r => setTimeout(r, 2000));
-                    return syncToCloud(path, data, true);
-                }
-
-                displayNativeToast('❌ אין חיבור לענן - הנתונים נשמרו רק במכשיר');
-                console.error('Sync error:', e);
+            } catch (e) {
+                ctx.storageError = true;
+                setEditorLocked(true);
+                refreshSyncPanel();
                 return false;
             }
         }
-
-        function markPendingSync(path) {
-            localStorage.setItem('fitpro-pending-sync', JSON.stringify({ path, timestamp: Date.now() }));
+        function changeEntry(ctx, path, entry) {
+            const next = { ...ctx.entries };
+            if (entry) next[path] = entry;
+            else delete next[path];
+            return journal(ctx, next);
         }
-
-        function clearPendingSync() {
-            localStorage.removeItem('fitpro-pending-sync');
+        function rememberCloud(ctx, path, snapshot) {
+            ctx.base[path] = snapshot.etag;
+            try { localStorage.setItem(cacheKey(ctx, path), JSON.stringify(snapshot.data)); } catch (e) { /* optional offline cache */ }
         }
-
-        async function retryPendingSyncIfNeeded() {
-            const pending = localStorage.getItem('fitpro-pending-sync');
-            if (!pending) return;
-
+        function cachedSync(ctx, path) {
+            try { return JSON.parse(localStorage.getItem(cacheKey(ctx, path))); } catch (e) { return null; }
+        }
+        async function beginSync() {
+            const uid = authState.uid;
+            if (!uid) return null;
+            const ctx = { uid, auth: authState, key: `fitpro-sync-v1:${uid}`, entries: {}, base: {},
+                tasks: new Map(), resolving: new Set(), busy: 0, loaded: false, locked: false,
+                imported: false, storageError: false, draft: null };
+            syncOwner = ctx;
+            if (!navigator.locks) {
+                ctx.lockError = true;
+                return ctx;
+            }
+            // One local editor per account. The server ETag still arbitrates across devices.
+            const obtained = await new Promise(resolve => {
+                navigator.locks.request(ctx.key, { ifAvailable: true }, async lock => {
+                    ctx.locked = !!lock && ownsSync(ctx);
+                    if (!ctx.locked) return resolve(false);
+                    await new Promise(release => { ctx.release = release; resolve(true); });
+                    // A departing account must not give a second local editor a live journal.
+                    await Promise.allSettled([...ctx.tasks.values()]);
+                }).catch(() => resolve(false));
+            });
+            if (!obtained) { ctx.lockError = true; return ctx; }
             try {
-                const { path } = JSON.parse(pending);
-                const targetPath = path || '/workouts';
-                const data = loadLocalBackup(targetPath);
-                if (data == null) return;
-
-                const success = await syncToCloud(targetPath, data);
-                if (success) {
-                    displayNativeToast('🟢 הנתונים המקומיים סונכרנו לענן בהצלחה');
+                const raw = localStorage.getItem(ctx.key);
+                if (raw !== null) {
+                    const saved = JSON.parse(raw);
+                    if (saved?.version !== 1 || !saved.entries || typeof saved.entries !== 'object' ||
+                        Object.entries(saved.entries).some(([p, e]) => !BACKUP_PATHS.includes(p) ||
+                            !e || !Object.hasOwn(e, 'data') || !knownShape(p,e.data) ||
+                            (e.base !== null && typeof e.base !== 'string') ||
+                            (e.flight && (!Object.hasOwn(e.flight,'data') || !knownShape(p,e.flight.data))))) {
+                        throw new Error('Invalid local journal');
+                    }
+                    ctx.entries = saved.entries;
+                    ctx.imported = saved.imported === true;
                 }
+            } catch (e) { ctx.storageError = true; ctx.corrupt = true; }
+            return ctx;
+        }
+        function endSync() {
+            const ctx = syncOwner;
+            syncOwner = null;
+            for (const timer of pendingWrites.values()) clearTimeout(timer);
+            pendingWrites.clear();
+            if (ctx?.release) ctx.release();
+            setSyncStatus(false);
+            refreshSyncPanel();
+        }
+        async function syncRequest(ctx, path, init) {
+            for (let attempt = 0; attempt < 2; attempt++) {
+                if (!ownsSync(ctx)) throw new Error('Account changed');
+                const token = attempt ? await refreshIdToken() : await getValidIdToken();
+                if (!token || !ownsSync(ctx)) throw new Error('No account session');
+                const url = `${FIREBASE_DB_ROOT}/fitpro/${encodeURIComponent(ctx.uid)}${path}.json?auth=${encodeURIComponent(token)}`;
+                const response = await fetch(url, { ...init, cache: 'no-store', redirect: 'error',
+                    signal: AbortSignal.timeout(12000) });
+                if (!ownsSync(ctx)) throw new Error('Account changed');
+                if (response.status !== 401 || attempt) return response;
+            }
+            throw new Error('Authentication failed');
+        }
+        async function taggedRead(ctx, path) {
+            const response = await syncRequest(ctx, path, { method: 'GET', headers: { 'X-Firebase-ETag': 'true' } });
+            if (!response.ok) throw new Error('Cloud read failed');
+            const etag = response.headers.get('ETag');
+            const data = await response.json();
+            if (!ownsSync(ctx)) throw new Error('Account changed');
+            return { data, etag: etag && !/[,*]/.test(etag) && knownShape(path,data) ? etag : null };
+        }
+        async function readForBoot(ctx, path) {
+            try { return await taggedRead(ctx, path); } catch (e) { return null; }
+        }
+        function importLegacyBackups(ctx, snapshots) {
+            if (ctx.imported || ctx.corrupt) return;
+            const entries = { ...ctx.entries };
+            try {
+                // The old global pending flag did not identify an account, and success on
+                // another path could clear it. Only inspect this account's own backup keys.
+                for (const path of BACKUP_PATHS) {
+                    if (entries[path]) continue;
+                    const raw = localStorage.getItem(backupKey(path));
+                    if (raw === null) continue;
+                    const saved = JSON.parse(raw);
+                    if (!saved || !Object.hasOwn(saved,'workouts') || !knownShape(path, saved.workouts)) throw new Error('Invalid previous backup');
+                    const data = syncAmount(path, saved.workouts);
+                    const snapshot = snapshots[path];
+                    if (!snapshot || !sameSyncValue(data, snapshot.data)) {
+                        entries[path] = { data, base: null, blocked: 'legacy' };
+                    }
+                }
+                journal(ctx, entries, true);
             } catch (e) {
-                console.error('Retry pending sync failed:', e);
+                // Leave the original backup and the previous journal untouched.
+                ctx.storageError = true;
+                ctx.corrupt = true;
             }
         }
-
+        function stageSync(ctx, changes) {
+            if (!ownsSync(ctx) || !ctx.loaded || !ctx.locked || ctx.corrupt || ctx.storageError) return false;
+            const next = { ...ctx.entries };
+            for (const [path, value] of changes) {
+                if (!BACKUP_PATHS.includes(path) || !knownShape(path,value)) return false;
+                const entry = next[path];
+                next[path] = { ...entry, data: copySync(syncAmount(path,value)), base: entry ? entry.base : ctx.base[path] || null };
+                if (ctx.resolving.has(path)) return false;
+            }
+            const ok = journal(ctx, next);
+            if (!ok) ctx.draft = next; // export the in-memory edit if this device ran out of space
+            refreshSyncPanel();
+            return ok;
+        }
+        function queueSync(path, getData, delay = 400) {
+            const ctx = syncOwner;
+            if (!stageSync(ctx, [[path, getData()]])) return;
+            clearTimeout(pendingWrites.get(path));
+            pendingWrites.set(path, setTimeout(() => {
+                pendingWrites.delete(path);
+                drainSync(ctx, path);
+            }, delay));
+        }
+        function flushPendingWrites() {
+            const ctx = syncOwner;
+            for (const [path, timer] of pendingWrites) {
+                clearTimeout(timer);
+                drainSync(ctx,path);
+            }
+            pendingWrites.clear();
+        }
+        async function syncBatch(changes) {
+            const ctx = syncOwner;
+            if (!stageSync(ctx, changes)) return false;
+            return (await Promise.all(changes.map(([path]) => {
+                clearTimeout(pendingWrites.get(path));
+                pendingWrites.delete(path);
+                return drainSync(ctx,path);
+            }))).every(Boolean);
+        }
+        function syncToCloud(path, data) { return syncBatch([[path, data]]); }
+        function blockSync(ctx, path, reason) {
+            return changeEntry(ctx,path,{ ...ctx.entries[path], blocked: reason });
+        }
+        function confirmSyncFlight(ctx,path,snapshot) {
+            const entry = ctx.entries[path];
+            if (!entry.flight || !sameSyncValue(snapshot.data, entry.flight.data)) return false;
+            const done = sameSyncValue(entry.data,entry.flight.data);
+            const next = done ? null : { data: entry.data, base: snapshot.etag };
+            if (!changeEntry(ctx,path,next)) return false;
+            rememberCloud(ctx,path,snapshot);
+            return true;
+        }
+        function drainSync(ctx,path) {
+            if (!ownsSync(ctx) || !ctx.loaded || !ctx.locked || ctx.storageError || ctx.resolving.has(path)) return Promise.resolve(false);
+            if (ctx.tasks.has(path)) return ctx.tasks.get(path);
+            if (!ctx.entries[path]) return Promise.resolve(true);
+            if (ctx.entries[path].blocked) return Promise.resolve(false);
+            setSyncStatus(++ctx.busy > 0);
+            const task = Promise.resolve().then(async () => {
+                while (ownsSync(ctx) && !ctx.storageError) {
+                    let entry = ctx.entries[path];
+                    if (!entry || entry.blocked) return !entry;
+                    const snapshot = await taggedRead(ctx,path);
+                    entry = ctx.entries[path];
+                    if (!snapshot.etag) { blockSync(ctx,path,'unverified'); return false; }
+                    if (entry.flight && sameSyncValue(snapshot.data,entry.flight.data)) {
+                        if (!confirmSyncFlight(ctx,path,snapshot)) return false;
+                        continue;
+                    }
+                    if (!entry.base || snapshot.etag !== entry.base) {
+                        blockSync(ctx,path,entry.base ? 'conflict' : 'unverified');
+                        return false;
+                    }
+                    const sent = entry.data;
+                    if (!changeEntry(ctx,path,{ ...entry, flight: { data: sent } })) return false;
+                    const init = sent === null ? { method: 'DELETE', headers: { 'If-Match': entry.base } }
+                        : { method: 'PUT', headers: { 'Content-Type': 'application/json', 'If-Match': entry.base }, body: JSON.stringify(sent) };
+                    const response = await syncRequest(ctx,path,init);
+                    if (response.status === 412) { blockSync(ctx,path,'conflict'); return false; }
+                    if (!response.ok) return false;
+                    const saved = await taggedRead(ctx,path);
+                    if (!saved.etag || !confirmSyncFlight(ctx,path,saved)) {
+                        if (!ctx.storageError) blockSync(ctx,path,saved.etag ? 'conflict' : 'unverified');
+                        return false;
+                    }
+                }
+                return false;
+            }).catch(() => false).finally(() => {
+                ctx.tasks.delete(path);
+                if (ownsSync(ctx)) { setSyncStatus(--ctx.busy > 0); refreshSyncPanel(); }
+            });
+            ctx.tasks.set(path,task);
+            return task;
+        }
+        async function retryPendingSyncIfNeeded() {
+            const ctx = syncOwner;
+            if (!ownsSync(ctx) || !ctx.loaded) return;
+            await Promise.all(BACKUP_PATHS.map(path => drainSync(ctx,path)));
+        }
         function setSyncStatus(syncing) {
             isSyncing = syncing;
             const indicator = document.getElementById('sync-indicator');
-            if (syncing) {
-                indicator.innerHTML = '⟳ מסנכרן...';
-                indicator.classList.add('syncing');
-            } else {
-                indicator.textContent = '';
-                indicator.classList.remove('syncing');
+            indicator.textContent = syncing ? '⟳ מסנכרן...' : '';
+            indicator.classList.toggle('syncing',syncing);
+        }
+
+        function refreshSyncPanel() {
+            const panel = document.getElementById('sync-review');
+            const ctx = syncOwner;
+            if (!panel) return;
+            panel.hidden = !ownsSync(ctx) || !ctx.loaded;
+            if (panel.hidden) { document.querySelector('.status-dot').classList.remove('sync-attention'); return; }
+            const paths = Object.keys(ctx.entries), blocked = paths.filter(path => ctx.entries[path].blocked);
+            const count = paths.length;
+            const unavailable = BACKUP_PATHS.filter(path => !ctx.base[path]);
+            const status = ctx.lockError ? 'מצב קריאה בלבד. סגור לשוניות אחרות של FitPro או עבור לדפדפן שתומך בנעילת לשוניות.'
+                : ctx.storageError ? 'לא ניתן לשמור במכשיר. עצור וייצא גיבוי לפני רענון או יציאה.'
+                : blocked.length ? 'יש נתונים שלא סונכרנו. העותק במכשיר נשמר. בדוק את שתי הגרסאות לפני החלפה.'
+                : count ? (ctx.busy ? 'השינויים נשמרו במכשיר ונבדקים מול הענן.' : 'השינויים נשמרו במכשיר וממתינים לסנכרון.')
+                : unavailable.length ? 'לא ניתן לאמת את כל הנתונים מול הענן. שינויים בנתונים אלה לא יועלו אוטומטית.'
+                : '';
+            const recover = ctx.recoveryAvailable && !ctx.storageError && !ctx.entries['/workouts'] && !ctx.entries['/sessions'];
+            panel.hidden = !status && !recover;
+            document.querySelector('.status-dot').classList.toggle('sync-attention', !!status);
+            panel.querySelector('[data-sync-recover]').hidden = !recover;
+            const statusNode = panel.querySelector('[role=status]');
+            if (statusNode.textContent !== status) statusNode.textContent = status;
+            panel.querySelector('[data-sync-retry]').hidden = ctx.storageError || ctx.lockError || (!unavailable.length && !paths.some(p => !ctx.entries[p].blocked));
+            panel.querySelector('[data-sync-export]').hidden = ctx.lockError;
+            const list = panel.querySelector('.sync-review-list');
+            const key = blocked.join(',') + (ctx.storageError ? ':storage' : '');
+            if (list.dataset.key === key) return;
+            list.dataset.key = key;
+            list.replaceChildren();
+            blocked.forEach(path => {
+                const row = document.createElement('div');
+                const label = document.createElement('strong');
+                label.textContent = SYNC_NAMES[path];
+                const review = document.createElement('button');
+                review.type = 'button';
+                review.textContent = 'בדיקת גרסאות';
+                review.disabled = ctx.storageError;
+                review.onclick = () => reviewSyncPath(path);
+                row.append(label, review);
+                list.append(row);
+            });
+        }
+        async function retrySyncFromPanel() {
+            const ctx = syncOwner;
+            await retryPendingSyncIfNeeded();
+            if (!ownsSync(ctx)) return;
+            if (!Object.keys(ctx.entries).length && BACKUP_PATHS.some(path => !ctx.base[path])) {
+                // Never establish a new base from an unrelated read while displaying an old cache.
+                location.reload();
             }
         }
-
-        // Backups are namespaced per account so two users on one device stay
-        // separate — and per data path, because syncToCloud backs up whatever
-        // it was handed. With one shared slot, a /sessions or /bodyweight write
-        // would overwrite the workouts backup, and the next offline boot would
-        // load that array straight into stateWorkouts.
-        function backupKey(path = '/workouts') {
-            const base = authState.uid ? `fitpro-backup-${authState.uid}` : 'fitpro-backup';
-            // '/workouts' keeps the original key so existing backups still load
-            return path === '/workouts' ? base : `${base}${path.replace(/\//g, '-')}`;
+        function offerSyncDownload(name, value) {
+            const url = URL.createObjectURL(new Blob([JSON.stringify(value,null,2)], { type:'application/json' }));
+            const a = document.createElement('a');
+            a.href = url; a.download = name; document.body.append(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
         }
-
-        // Every path this app backs up locally — used when clearing.
-        const BACKUP_PATHS = ['/workouts', '/sessions', '/bodyweight', '/activeWorkoutId'];
-
-        function saveLocalBackup(path, data) {
+        function exportSyncJournal() {
+            const ctx = syncOwner;
+            if (!ownsSync(ctx) || ctx.lockError) return;
+            const read = key => { try { return localStorage.getItem(key); } catch (e) { return null; } };
+            const old = Object.fromEntries(BACKUP_PATHS.map(path => [path,read(backupKey(path))]));
+            const archived = [];
             try {
-                localStorage.setItem(backupKey(path), JSON.stringify({
-                    timestamp: new Date().toISOString(),
-                    workouts: data
-                }));
-            } catch (e) {
-                console.warn('LocalStorage backup failed:', e);
-            }
-        }
-
-        function loadLocalBackup(path = '/workouts') {
-            try {
-                const backup = localStorage.getItem(backupKey(path));
-                if (backup) {
-                    const parsed = JSON.parse(backup);
-                    return parsed.workouts;
+                for (let i=0; i<localStorage.length; i++) {
+                    const k=localStorage.key(i);
+                    if (k?.startsWith(archivePrefix(ctx))) archived.push(read(k));
                 }
-            } catch (e) {
-                console.warn('LocalStorage load failed:', e);
+            } catch (e) { /* export any entries gathered before storage became unavailable */ }
+            offerSyncDownload('fitpro-sync-backup.json', { workouts: stateWorkouts, sessions: sessionLog,
+                bodyweight: bodyWeightLog, activeWorkoutId, journal: ctx.draft || ctx.entries, previousJournal: read(ctx.key),
+                previousBackups: old, recoveryCopies: archived });
+        }
+        const archivePrefix = ctx => `fitpro-recovery-v1:${JSON.stringify(ctx.uid)}:`;
+        function archiveSyncCopies(ctx, path, cloud, device) {
+            try {
+                localStorage.setItem(`${archivePrefix(ctx)}${Date.now()}:${crypto.randomUUID()}`, JSON.stringify({ path, cloud, device }));
+                return true;
+            } catch (e) { ctx.storageError = true; refreshSyncPanel(); return false; }
+        }
+        function closeSyncReview(ctx) {
+            if (ctx?.reviewPath) ctx.resolving.delete(ctx.reviewPath);
+            if (ctx) { ctx.reviewPath = null; ctx.reviewToken = null; }
+            const dialog = document.getElementById('sync-dialog');
+            if (dialog.open) dialog.close();
+        }
+        function summarizeSyncVersion(path,data) {
+            if (!data) return 'אין רשומות';
+            if (path === '/activeWorkoutId') return stateWorkouts.find(w => w.id === data)?.name || data;
+            const rows = Object.values(data);
+            return `${rows.length} רשומות`;
+        }
+        async function reviewSyncPath(path) {
+            const ctx = syncOwner;
+            if (!ownsSync(ctx) || !ctx.entries[path]?.blocked || ctx.storageError || ctx.tasks.has(path) || ctx.reviewPath) return;
+            const dialog = document.getElementById('sync-dialog');
+            const title = dialog.querySelector('h2');
+            const status = dialog.querySelector('[role=status]');
+            const cloud = dialog.querySelector('[data-cloud-json]');
+            const device = dialog.querySelector('[data-device-json]');
+            const actions = dialog.querySelector('[data-sync-actions]');
+            const close = dialog.querySelector('[data-close-review]');
+            const entry = ctx.entries[path];
+            const reviewToken = {};
+            ctx.reviewPath = path;
+            ctx.reviewToken = reviewToken;
+            ctx.resolving.add(path);
+            title.textContent = `בדיקת גרסאות: ${SYNC_NAMES[path]}`;
+            status.textContent = 'קורא את הגרסה העדכנית מהענן...';
+            cloud.textContent = '';
+            device.textContent = JSON.stringify(entry.data,null,2);
+            dialog.querySelector('[data-sync-cloud-summary]').textContent = '';
+            dialog.querySelector('[data-sync-device-summary]').textContent = summarizeSyncVersion(path,entry.data);
+            dialog.querySelector('[data-export-both]').onclick = null;
+            actions.hidden = true;
+            close.disabled = false;
+            close.onclick = () => closeSyncReview(ctx);
+            dialog.oncancel = event => { event.preventDefault(); if (!close.disabled) closeSyncReview(ctx); };
+            dialog.showModal();
+            const current = () => ownsSync(ctx) && ctx.reviewToken === reviewToken;
+            let snapshot;
+            try { snapshot = await taggedRead(ctx,path); } catch (e) { /* message below */ }
+            if (!current()) return;
+            if (!snapshot?.etag) {
+                status.textContent = 'לא ניתן לאמת את גרסת הענן. שום גרסה לא הוחלפה. אפשר לייצא את העותק מהמכשיר.';
+                return;
             }
-            return null;
+            cloud.textContent = JSON.stringify(snapshot.data,null,2);
+            dialog.querySelector('[data-sync-device-summary]').textContent = summarizeSyncVersion(path,entry.data);
+            dialog.querySelector('[data-sync-cloud-summary]').textContent = summarizeSyncVersion(path,snapshot.data);
+            const identical = sameSyncValue(snapshot.data,entry.data);
+            status.textContent = identical ? 'שתי הגרסאות זהות. אפשר לסגור את בדיקת הסנכרון בלי לכתוב לענן.'
+                : 'בדוק את שתי הגרסאות לפני הבחירה. הגרסה שלא תיבחר תישמר בגיבוי מקומי.';
+            actions.hidden = false;
+            const useCloud = actions.querySelector('[data-use-cloud]');
+            const useDevice = actions.querySelector('[data-use-device]');
+            const exportBoth = dialog.querySelector('[data-export-both]');
+            useDevice.hidden = identical;
+            useCloud.textContent = identical ? 'סגור בלי שינוי בענן' : 'השתמש בגרסת הענן';
+            exportBoth.onclick = () => offerSyncDownload('fitpro-sync-versions.json',{ path, cloud: snapshot.data, device: entry.data });
+            async function choose(putDevice) {
+                if (!current() || close.disabled || ctx.storageError) return;
+                if (putDevice && !confirm('להחליף את כל הנתונים בקטגוריה זו בענן בגרסה מהמכשיר? הפעולה עלולה למחוק רשומות שקיימות רק בענן.')) return;
+                close.disabled = true;
+                actions.hidden = true;
+                status.textContent = 'בודק שוב שגרסת הענן לא השתנתה...';
+                const fail = message => { if (current()) { status.textContent = message; close.disabled = false; } };
+                try {
+                    const check = await taggedRead(ctx,path);
+                    if (!current()) return;
+                    if (check.etag !== snapshot.etag) return fail('הגרסה בענן השתנתה. לא בוצעה החלפה. סגור ופתח שוב את בדיקת הגרסאות.');
+                    if (!identical && !archiveSyncCopies(ctx,path,snapshot.data,entry.data)) return fail('לא ניתן לשמור גיבוי מקומי. לא בוצעה החלפה.');
+                    let accepted = check;
+                    if (putDevice) {
+                        // The journal remains blocked. An interruption never schedules a new overwrite.
+                        const init = entry.data === null ? { method:'DELETE', headers:{ 'If-Match': snapshot.etag } }
+                            : { method:'PUT', headers:{ 'Content-Type':'application/json', 'If-Match':snapshot.etag }, body:JSON.stringify(entry.data) };
+                        const response = await syncRequest(ctx,path,init);
+                        if (!current()) return;
+                        if (response.status === 412) return fail('הגרסה בענן השתנתה. לא בוצעה החלפה. סגור ופתח שוב את בדיקת הגרסאות.');
+                        if (!response.ok) return fail('הענן לא אישר את השמירה. סגור ופתח שוב כדי לבדוק את המצב.');
+                        accepted = await taggedRead(ctx,path);
+                        if (!current()) return;
+                        if (!accepted.etag || !sameSyncValue(accepted.data,entry.data)) return fail('לא ניתן לאמת מה נשמר. סגור ופתח שוב כדי לבדוק את המצב.');
+                    }
+                    if (!changeEntry(ctx,path,null)) return fail('לא ניתן לעדכן את הגיבוי במכשיר. פתח מחדש את הבדיקה לפני שינוי נוסף.');
+                    rememberCloud(ctx,path,accepted);
+                    applySyncedData(path,accepted.data);
+                    redrawSyncedData();
+                    closeSyncReview(ctx);
+                    refreshSyncPanel();
+                    displayNativeToast('✅ בדיקת הגרסאות הסתיימה');
+                } catch (e) { fail('לא ניתן לאמת את הפעולה. סגור ופתח שוב כדי לבדוק את הגרסה שנמצאת בענן.'); }
+            }
+            useCloud.onclick = () => choose(false);
+            useDevice.onclick = () => choose(true);
         }
 
         // ============ UI UTILITIES ============
@@ -8125,30 +8598,31 @@
         }
 
         function clearLocalStorageOnly() {
-            if (confirm('⚠️ זה ימחק רק את ה-backup המקומי. בטוח?')) {
-                triggerHaptic([10, 40, 10, 40]);
-                BACKUP_PATHS.forEach(p => localStorage.removeItem(backupKey(p)));
-                displayNativeToast('🗑️ Backup מקומי נמחק - refresh כדי לראות שינוי');
+            const ctx = syncOwner;
+            if (!ownsSync(ctx) || !ctx.locked || ctx.storageError || ctx.busy || Object.keys(ctx.entries).length) {
+                displayNativeToast('לא ניתן למחוק גיבוי בזמן שיש שינויים בהמתנה או תקלה בשמירה.');
+                return;
+            }
+            if (confirm('למחוק את הגיבוי המקומי הישן ואת מטמון הקריאה? עותקי שחזור יישארו במכשיר.')) {
+                try { BACKUP_PATHS.forEach(p => { localStorage.removeItem(backupKey(p)); localStorage.removeItem(cacheKey(ctx,p)); }); }
+                catch (e) { displayNativeToast('לא ניתן למחוק את הגיבוי המקומי.'); return; }
+                displayNativeToast('הגיבוי המקומי הישן נמחק');
             }
         }
 
         function clearAllData() {
-            if (confirm('⚠️ זה ימחק את כל הנתונים — תוכניות אימון, יומן אימונים ומעקב משקל גוף (בענן ובמכשיר). לא ניתן לשחזר. להמשיך?')) {
-                triggerHaptic([10, 40, 10, 40]);
-                stateWorkouts = [];
-                sessionLog = [];
-                bodyWeightLog = [];
-                temporaryStagedWorkout = [];
-                activeWorkoutId = null;
-                BACKUP_PATHS.forEach(p => localStorage.removeItem(backupKey(p)));
-                syncToCloud('/workouts', []);
-                syncToCloud('/sessions', []);
-                syncToCloud('/bodyweight', []);
-                syncToCloud('/activeWorkoutId', '');
-                invalidateIndexes();
-                renderWeeklyWorkoutDashboard();
-                displayNativeToast('🗑️ כל הנתונים נמחקו');
+            const ctx = syncOwner;
+            if (!ownsSync(ctx) || !ctx.locked || ctx.storageError || ctx.busy ||
+                Object.keys(ctx.entries).length || BACKUP_PATHS.some(path => !ctx.base[path])) {
+                displayNativeToast('בדוק את מצב הסנכרון לפני מחיקת כל הנתונים.');
+                return;
             }
+            if (!confirm('למחוק את כל תוכניות האימון, היומן ומעקב המשקל? מומלץ לייצא גיבוי קודם.') ||
+                !confirm('למחוק את כל הנתונים? אם חלק מהנתונים השתנו במכשיר אחר, הם לא יימחקו בלי בדיקת גרסאות.')) return;
+            if (!archiveSyncCopies(ctx,'all',null,{ workouts:stateWorkouts, sessions:sessionLog, bodyweight:bodyWeightLog, activeWorkoutId })) return;
+            stateWorkouts = []; sessionLog = []; bodyWeightLog = []; temporaryStagedWorkout = []; activeWorkoutId = null;
+            syncBatch(BACKUP_PATHS.map(path => [path,null]));
+            redrawSyncedData();
         }
 
         // ============ VISUAL ENHANCEMENTS ============
@@ -8245,142 +8719,76 @@
 
         // ============ INIT ============
 
-        // One-time rescue for records written before sign-in existed. Everything
-        // used to live at /fitpro/workouts; it now belongs under the owner's uid.
-        async function adoptLegacyCloudData() {
-            if (!authState.uid) return null;
-            const token = await getValidIdToken();
-            if (!token) return null;
-
-            try {
-                const r = await fetch(`${FIREBASE_DB_ROOT}/fitpro/workouts.json?auth=${token}`);
-                if (!r.ok) {
-                    if (r.status === 401 || r.status === 403) {
-                        console.log('ℹ️ Legacy path is closed by the rules — nothing to adopt');
-                    }
-                    return null;
-                }
-                const legacy = await r.json();
-                if (!legacy) return null;
-
-                const list = Array.isArray(legacy) ? legacy : Object.values(legacy);
-                if (!list.length) return null;
-
-                console.log(`📥 Adopting ${list.length} workouts from the pre-auth path`);
-                return list;
-            } catch (e) {
-                console.warn('Legacy adoption failed:', e);
-                return null;
-            }
+        function applySyncedData(path, data) {
+            const list = () => data && typeof data === 'object' ? Object.values(copySync(data)).filter(row => row && typeof row === 'object') : [];
+            if (path === '/workouts') {
+                stateWorkouts = list().sort((a,b) => new Date(a.date) - new Date(b.date));
+                migrateWorkoutData(stateWorkouts); // adapt for this UI only, no boot write
+                openNoteIndex = null; sparkOpenIndex = null; renamingWorkoutId = null;
+            } else if (path === '/sessions') {
+                sessionLog = list();
+                editingSessionId = null;
+            } else if (path === '/bodyweight') {
+                bodyWeightLog = list().sort((a,b) => new Date(a.date) - new Date(b.date));
+                editingBwDayKey = null;
+            } else if (path === '/activeWorkoutId') activeWorkoutId = typeof data === 'string' && data ? data : null;
         }
-
-        // Loads this user's records. Runs after a session exists — never before.
-        async function bootWorkoutData() {
-            let data = await syncFromCloud('/workouts');
-            let dataSource = 'Firebase Cloud ☁️';
-            let needsUpload = false;
-
-            // Nothing under this account yet — look for records from before auth
-            if (!data) {
-                data = await adoptLegacyCloudData();
-                if (data) {
-                    dataSource = 'Legacy cloud path 📥';
-                    needsUpload = true;
-                }
-            }
-
-            // Still nothing — fall back to whatever this device holds
-            if (!data) {
-                data = loadLocalBackup();
-                dataSource = 'Local Storage 📱';
-                if (data) {
-                    needsUpload = true;
-                    displayNativeToast('📱 טוען מגיבוי מקומי...');
-                }
-            }
-            
-            if (data) {
-                stateWorkouts = Array.isArray(data) ? data : Object.values(data);
-                stateWorkouts.sort((a, b) => new Date(a.date) - new Date(b.date));
-
-                const migrated = migrateWorkoutData(stateWorkouts);
-                if (migrated) {
-                    console.log('📦 Migrated existing records to the plan/actual model');
-                }
-
-                // Records came from somewhere other than this account's subtree —
-                // write them into it so the account owns them from now on.
-                if (needsUpload && stateWorkouts.length > 0) {
-                    console.log('☁️ Writing records into this account\'s subtree');
-                    const ok = await syncToCloud('/workouts', stateWorkouts);
-                    if (ok) displayNativeToast(`☁️ ${stateWorkouts.length} אימונים שויכו לחשבון שלך`);
-                } else if (migrated) {
-                    syncToCloud('/workouts', stateWorkouts);
-                }
-
-                console.log(`✅ Loaded ${stateWorkouts.length} workouts from: ${dataSource}`);
-            } else {
-                stateWorkouts = [];
-                console.log('📭 No data found for this account');
-            }
-            
-            try {
-                const savedWin = parseInt(localStorage.getItem('fitpro-progress-window'), 10);
-                if ([30, 90, 365].includes(savedWin)) progressWindow = savedWin;
-            } catch (e) {}
-
-            try {
-                const savedMode = localStorage.getItem('fitpro-viewmode');
-                if (savedMode === 'list' || savedMode === 'stage') viewMode = savedMode;
-            } catch (e) {}
-
-            // Restore which saved programme was active, if more than one exists
-            const savedActiveId = await syncFromCloud('/activeWorkoutId');
-            if (typeof savedActiveId === 'string' && savedActiveId) activeWorkoutId = savedActiveId;
-
-            // Open where you actually are, not back at exercise one
+        function redrawSyncedData() {
             seekFirstUndone();
-
             invalidateIndexes();
             renderWeeklyWorkoutDashboard();
             rebuildChangesSummaryReport();
-
-            // The session log lives in its own node, independent of the programme
-            // A failed cloud read returns null, which is NOT the same as "no
-            // data" — treating it as an empty log would let the next write
-            // (finishing a workout, saving a weight) persist that emptiness
-            // over real history. Fall back to this device's backup instead,
-            // exactly as the workouts load above does.
-            const loggedSessions = await syncFromCloud('/sessions');
-            const sessionsSource = loggedSessions ?? loadLocalBackup('/sessions');
-            sessionLog = Array.isArray(sessionsSource) ? sessionsSource
-                       : sessionsSource ? Object.values(sessionsSource) : [];
-
-            // Body weight lives in its own node too — same shape, independent log
-            const loggedBodyWeight = await syncFromCloud('/bodyweight');
-            const bwSource = loggedBodyWeight ?? loadLocalBackup('/bodyweight');
-            bodyWeightLog = Array.isArray(bwSource) ? bwSource
-                          : bwSource ? Object.values(bwSource) : [];
-            bodyWeightLog.sort((a, b) => new Date(a.date) - new Date(b.date));
-
-            // The indexes above were built moments ago against an empty log. Now
-            // that the real sessions are in, mark them stale so the next render
-            // rebuilds — otherwise the newest sessions carry no trend.
-            invalidateIndexes();
-
-            // Sessions must be loaded first so recovery can avoid duplicating
-            // a workout that was already recorded properly.
-            let changed = recoverUnfinishedWorkout();
-            // Runs after recovery so it can see any session that was just restored
-            if (backfillTrainerSessions()) changed = true;
-
-            if (changed) {
-                syncToCloud('/sessions', sessionLog);
-                syncToCloud('/workouts', stateWorkouts);
-                renderWeeklyWorkoutDashboard();
-            }
-
             renderSessionHistory();
+            if (document.getElementById('view-history').classList.contains('active')) renderHistorySummary();
+            if (document.getElementById('view-progress').classList.contains('active')) renderProgress();
+            if (document.getElementById('view-bodyweight').classList.contains('active')) renderBodyWeightTab();
+        }
+        function recoverOldWorkoutOnRequest() {
+            const ctx = syncOwner;
+            if (!ownsSync(ctx) || !ctx.recoveryAvailable || ctx.storageError || ['/sessions','/workouts'].some(p => ctx.entries[p])) return;
+            if (!confirm('לשחזר סימונים ישנים כאימון ביומן? אם האימון נמחק בכוונה, בחר ביטול.')) return;
+            ctx.recoveryAvailable = false;
+            if (recoverUnfinishedWorkout()) syncBatch([['/sessions',sessionLog],['/workouts',stateWorkouts]]);
+            redrawSyncedData();
+            refreshSyncPanel();
+        }
+        function setEditorLocked(locked) {
+            document.querySelectorAll('.tab-view:not(#view-settings)').forEach(el => { el.inert = locked; });
+            for (const id of ['workout-picker-sheet','review-sheet']) document.getElementById(id).inert = locked;
+        }
+        async function bootWorkoutData() {
+            if (syncOwner) endSync();
+            const ctx = await beginSync();
+            if (!ownsSync(ctx)) return;
+            const snapshots = Object.fromEntries(await Promise.all(BACKUP_PATHS.map(async p => [p, await readForBoot(ctx,p)])));
+            if (!ownsSync(ctx)) return;
+            if (ctx.locked && !ctx.corrupt) importLegacyBackups(ctx,snapshots);
+            for (const path of BACKUP_PATHS) {
+                const snapshot = snapshots[path];
+                if (snapshot?.etag) {
+                    if (ctx.locked && !ctx.corrupt) rememberCloud(ctx,path,snapshot);
+                    else ctx.base[path] = snapshot.etag;
+                }
+                const entry = ctx.entries[path];
+                if (entry && !entry.blocked && !entry.base) blockSync(ctx,path,'unverified');
+                else if (entry && !entry.blocked && snapshot?.etag && entry.base !== snapshot.etag &&
+                         !(entry.flight && sameSyncValue(entry.flight.data,snapshot.data))) blockSync(ctx,path,'conflict');
+                const displayed = entry ? entry.data : snapshot ? snapshot.data : ctx.locked ? cachedSync(ctx,path) : null;
+                applySyncedData(path,displayed);
+            }
+            try {
+                const savedWin = parseInt(localStorage.getItem('fitpro-progress-window'),10);
+                if ([30,90,365].includes(savedWin)) progressWindow = savedWin;
+                const mode = localStorage.getItem('fitpro-viewmode');
+                if (mode === 'list' || mode === 'stage') viewMode = mode;
+            } catch (e) { /* optional preferences */ }
+            ctx.loaded = true;
+            setEditorLocked(!ctx.locked || ctx.storageError);
+            // A missing record may have been deleted. Recovery always requires a choice.
+            ctx.recoveryAvailable = ctx.locked && !ctx.storageError && ['/workouts','/sessions'].every(p => snapshots[p]?.etag && !ctx.entries[p]) &&
+                stateWorkouts.some(w => (w.exercises || []).some(ex => ex.completed && ex.completedOn && ex.completedOn !== todayKey()));
+            redrawSyncedData();
+            refreshSyncPanel();
             retryPendingSyncIfNeeded();
         }
 
@@ -8391,8 +8799,8 @@
             // Restore a previous session; otherwise show the sign-in screen
             const hasSession = await restoreSession();
             if (hasSession) {
-                hideAuthGate();
                 await bootWorkoutData();
+                if (authState.uid) hideAuthGate();
             } else {
                 showAuthGate();
                 if (!isConfigured()) {
@@ -8426,9 +8834,9 @@
 
         // Prevent accidental navigation
         window.addEventListener('beforeunload', (e) => {
-            if (isSyncing) {
+            if (syncOwner?.storageError && syncOwner?.draft) {
                 e.preventDefault();
-                e.returnValue = 'בתהליך סנכרון...';
+                e.returnValue = '';
             }
         });
 
