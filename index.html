@@ -882,30 +882,6 @@
             margin-top: var(--s4);
         }
 
-        .stage-arrow {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            border: 1px solid var(--rule);
-            background: var(--surface-1);
-            color: var(--ink);
-            font-size: var(--t-xl);
-            font-weight: 700;
-            line-height: 1;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-            box-shadow: var(--shadow-1);
-            transition: transform 0.14s ease, opacity 0.18s ease;
-            position: relative;
-        }
-
-        .stage-arrow::after { content: ''; position: absolute; inset: -2px; }
-        .stage-arrow:active { transform: scale(0.9); }
-        .stage-arrow:disabled { opacity: 0.25; pointer-events: none; }
-
         .stage-dots {
             display: flex;
             align-items: center;
@@ -3605,25 +3581,13 @@
             display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
             align-items: center; gap: 6px;
         }
-        .workout-dock-nav:not(:has(.stage-arrow:not([hidden]), .coach-fab:not(.hidden))) { display: none; }
+        .workout-dock-nav:not(:has(.coach-fab:not(.hidden))) { display: none; }
         .workout-dock .coach-fab {
             position: relative; inset: auto; bottom: auto; grid-column: 3; grid-row: 1;
             justify-self: end; margin-inline-end: 3px;
         }
         .workout-dock .coach-fab.hidden { display: none; }
         .workout-dock .coach-fab-btn { width: 44px; height: 44px; }
-        .workout-dock .stage-arrow {
-            width: auto; min-width: 44px; height: 44px; padding: 4px 9px;
-            display: inline-flex; align-items: center; justify-content: center; gap: 4px;
-            border: 1px solid var(--rule); border-radius: 12px; background: var(--surface-2);
-            color: var(--ink); font: 700 .81rem/1.15 var(--sans); box-shadow: none; cursor: pointer;
-            justify-self: start;
-        }
-        .workout-dock .stage-arrow::after { content: none; }
-        .workout-dock .stage-arrow > span { font-size: 1.15rem; line-height: 1; direction: ltr; }
-        #stage-prev { grid-column: 1; grid-row: 1; }
-        #stage-next { grid-column: 2; grid-row: 1; }
-        .workout-dock-nav:not(:has(.coach-fab:not(.hidden))) #stage-next { grid-column: 3; justify-self: end; }
         .workout-dock #timer-widget {
             display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; position: static;
             width: 100%; max-width: none; margin: 0; border-radius: 14px; box-shadow: none;
@@ -3639,7 +3603,7 @@
         body:not(.signed-out):has(.workout-dock:not([hidden])) .toast {
             bottom: calc(var(--bar-pad) + 73px + var(--dock-nav-space, 0px) + var(--dock-wrap-space, 0px));
         }
-        body:has(.workout-dock-nav :is(.stage-arrow:not([hidden]), .coach-fab:not(.hidden))) { --dock-nav-space: 50px; }
+        body:has(.workout-dock-nav .coach-fab:not(.hidden)) { --dock-nav-space: 50px; }
         @media (max-width: 350px) {
             .workout-dock #timer-widget { padding-inline: 4px; gap: 4px; }
             .workout-dock #timer-widget .timer-main-row,
@@ -3973,8 +3937,6 @@
         <section class="workout-dock" id="workout-dock" aria-label="ניווט ומנוחה באימון" hidden>
             <div class="workout-dock-inner">
                 <div class="workout-dock-nav">
-                    <button type="button" id="stage-prev" class="stage-arrow" onclick="prevSlide()" hidden><span aria-hidden="true" dir="ltr">›</span> הקודם</button>
-                    <button type="button" id="stage-next" class="stage-arrow" onclick="nextSlide()" hidden>הבא <span aria-hidden="true" dir="ltr">‹</span></button>
                     <div class="coach-fab hidden" id="coach-fab">
                         <div class="coach-fab-scrim" onclick="closeCoachFab()"></div>
                         <div class="coach-fab-panel" id="coach-fab-panel"></div>
@@ -4189,7 +4151,6 @@
             activeWorkoutId = null;
             pairRestStarted = new WeakMap();
             clearTimeout(stageAdvanceTimer);
-            syncStageNavigation([]);
             // Per-view UI state is tied to the records that just went away —
             // leaving it set means the next account inherits open editors and
             // a stage position that no longer refer to anything.
@@ -5820,8 +5781,6 @@
                 if (slide) dot.classList.toggle('done', slide.every(ix => isCompletedToday(active.exercises[ix])));
             });
 
-            syncStageNavigation(slides);
-
             return true;
         }
 
@@ -5845,15 +5804,6 @@
                        ${generateInlineExerciseRow(active.exercises[slide[1]], slide[1])}
                    </div>`
                 : generateInlineExerciseRow(active.exercises[slide[0]], slide[0]);
-        }
-
-        function syncStageNavigation(slides) {
-            const show = viewMode === 'stage' && slides.length > 0;
-            const prev = document.getElementById('stage-prev');
-            const next = document.getElementById('stage-next');
-            prev.hidden = next.hidden = !show;
-            prev.disabled = stageIndex <= 0;
-            next.disabled = stageIndex >= slides.length - 1;
         }
 
         function nextSlide() { goToSlide(stageIndex + 1); }
@@ -6628,7 +6578,6 @@
         function renderWeeklyWorkoutDashboard() {
             const displayZone = document.getElementById('weekly-workout-container');
             if (stateWorkouts.length === 0) {
-                syncStageNavigation([]);
                 displayZone.innerHTML = `<div class="empty-state">
                     <div class="empty-state-icon">🏋️</div>
                     <div class="empty-state-title">עדיין אין אימון</div>
@@ -6672,7 +6621,6 @@
             }
 
             displayZone.innerHTML = htmlBuffer;
-            syncStageNavigation(slides);
             displayZone.classList.toggle('stage', stage);
             displayZone.classList.toggle('is-editing', isEditingModeActive);
 
