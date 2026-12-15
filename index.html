@@ -5370,16 +5370,25 @@
 
             if (viewMode === 'stage' && slides[stageIndex] === slide) {
                 clearTimeout(stageAdvanceTimer);
-                if (nowTicked && slideDone && stageIndex < slides.length - 1) {
+                if (nowTicked && slideDone) {
                     const completedStage = stageIndex;
                     const members = slide.map(i => exercises[i]);
                     stageAdvanceTimer = setTimeout(() => {
                         if (viewMode !== 'stage' || stageIndex !== completedStage ||
                             getActiveWorkout() !== currentActiveWorkout ||
                             document.body.classList.contains('drawer-open') ||
-                            !document.getElementById('view-workout').classList.contains('active') ||
-                            !members.every((ex, i) => exercises[slide[i]] === ex && isCompletedToday(ex))) return;
-                        goToSlide(completedStage + 1);
+                            !document.getElementById('view-workout').classList.contains('active')) return;
+
+                        const currentExercises = currentActiveWorkout.exercises;
+                        const currentUnits = buildSlides(currentExercises);
+                        const currentUnit = currentUnits[completedStage];
+                        if (currentUnit?.length !== members.length ||
+                            !members.every((ex, i) => currentExercises[currentUnit[i]] === ex && isCompletedToday(ex))) return;
+
+                        // Return to the first unfinished stage in workout order.
+                        // A superset remains one stage, even if only one member is unfinished.
+                        const nextStage = firstUnfinishedStage(currentUnits, currentExercises);
+                        if (nextStage !== -1) goToSlide(nextStage);
                     }, 420);
                 }
             }
@@ -5860,12 +5869,16 @@
             if (scroller) scroller.scrollTop = 0;
         }
 
+        function firstUnfinishedStage(slides, exercises) {
+            return slides.findIndex(slide => slide.some(i => !isCompletedToday(exercises[i])));
+        }
+
         // Jump to the first exercise that still needs doing — where you actually are
         function seekFirstUndone() {
             const active = getActiveWorkout();
             if (!active || !active.exercises) return;
             const slides = buildSlides(active.exercises);
-            const at = slides.findIndex(s => s.some(i => !isCompletedToday(active.exercises[i])));
+            const at = firstUnfinishedStage(slides, active.exercises);
             stageIndex = at === -1 ? Math.max(0, slides.length - 1) : at;
         }
 
