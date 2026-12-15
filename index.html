@@ -3560,14 +3560,18 @@
         #view-workout .workout-progress { position: static; }
         .app-viewport:has(#view-workout.active) .content-area { margin-bottom: 0; }
         .app-viewport:has(#view-workout.active) .container { padding-bottom: 8px; }
-        /* The card's 2px padding and 1px border already cover 3px of the inset. */
-        body { --dock-bottom: max(0px, calc(var(--safe-bottom) - 3px)); }
+        /* The dock is a bottom bar, not a floating card: its own surface runs
+           to the lowest edge of the screen and fills the home-indicator area,
+           so no blank band can appear beneath the timer. The buttons still sit
+           above the full safe-area inset, out of the gesture zone. */
+        body { --dock-bottom: var(--safe-bottom); }
         /* A non-scrolling flex footer: the list ends above it, with no spacer
            for the timer. Only its buttons need to clear the gesture area. */
         .workout-dock {
             display: flex; flex: none; flex-direction: column; position: relative; z-index: 100;
             padding-bottom: var(--dock-bottom);
-            background: var(--surface-0);
+            background: var(--surface-1);
+            border-top: 1px solid var(--rule);
         }
         .workout-dock[hidden], .workout-dock [hidden] { display: none !important; }
         body.signed-out .workout-dock { display: none; }
@@ -3589,8 +3593,12 @@
         .workout-dock .coach-fab-btn { width: 44px; height: 44px; }
         .workout-dock #timer-widget {
             display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; position: static;
-            width: 100%; max-width: none; margin: 0; border-radius: 14px; box-shadow: none;
-            padding: 4px 8px 2px; gap: 8px; will-change: auto;
+            width: 100%; max-width: none; margin: 0;
+            /* Flat on the bar: no card chrome (background, border, radius,
+               shadow), so the dock reads as one continuous surface reaching
+               the bottom edge instead of a pill hovering over a grey gap. */
+            background: transparent; border: 0; border-radius: 0; box-shadow: none;
+            padding: 6px 8px 4px; gap: 8px; will-change: auto;
         }
         .workout-dock #timer-widget .timer-main-row { gap: 5px; }
         .workout-dock #timer-widget .timer-display { font-size: 1.15rem; min-width: 53px; }
