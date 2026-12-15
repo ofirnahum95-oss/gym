@@ -3364,10 +3364,8 @@
             --safe-start: env(safe-area-inset-right, 0px);
             --safe-end: env(safe-area-inset-left, 0px);
             --bar-h: 10px; /* no bottom bar anymore — just breathing room above the screen edge */
-            /* Reserve under the bar for the home indicator. Dropped to 0 by
-               body.bottom-inset-external when an outer shell (browser chrome or
-               an app wrapper's own bottom bar) already holds the screen's bottom
-               edge, so the reserve would only read as an empty strip. */
+            /* Use the browser's current safe area, not screen.height, which
+               cannot distinguish space above the page from space below it. */
             --bar-pad: var(--safe-bottom);
             --bar-clearance: calc(var(--bar-h) + var(--bar-pad));
             --timer-gap: 8px;
@@ -3440,10 +3438,6 @@
         .stage .superset-wrapper .step-value { font-size: 1.12rem; }
         .stage .card-selectors { gap: 8px; }
         .empty-state { background: var(--surface-1); border: 1px solid var(--rule-soft); border-radius: var(--r-xl); }
-        /* Set by the bottom-inset probe: the safe-area reserve under the
-           floating controls and scrolled content is kept only when the page
-           itself reaches the screen's bottom edge. */
-        body.bottom-inset-external { --bar-pad: 0px; }
         .menu-trigger:focus-visible, .nav-drawer button:focus-visible { outline: 2px solid var(--nav-ink); outline-offset: -2px; }
         .nav-drawer, [dir='rtl'] .nav-drawer {
             top: 0; bottom: auto; inset-inline: 0; width: 100%; max-width: 520px;
@@ -3565,17 +3559,22 @@
         }
         #view-workout .workout-progress { position: static; }
         .app-viewport:has(#view-workout.active) .content-area { margin-bottom: 0; }
+        .app-viewport:has(#view-workout.active) .container { padding-bottom: 8px; }
+        /* The card's 2px padding and 1px border already cover 3px of the inset. */
+        body { --dock-bottom: max(0px, calc(var(--safe-bottom) - 3px)); }
+        /* A non-scrolling flex footer: the list ends above it, with no spacer
+           for the timer. Only its buttons need to clear the gesture area. */
         .workout-dock {
             display: flex; flex: none; flex-direction: column; position: relative; z-index: 100;
-            padding-bottom: var(--bar-pad);
-            background: var(--surface-1); border-top: 1px solid var(--rule);
+            padding-bottom: var(--dock-bottom);
+            background: var(--surface-0);
         }
         .workout-dock[hidden], .workout-dock [hidden] { display: none !important; }
         body.signed-out .workout-dock { display: none; }
         .workout-dock-inner {
             display: flex; flex-direction: column; gap: 6px;
             margin-inline: auto; width: 100%; max-width: 520px;
-            padding: 5px max(12px, var(--safe-start)) 5px max(12px, var(--safe-end));
+            padding: 4px max(12px, var(--safe-start)) 0 max(12px, var(--safe-end));
         }
         .workout-dock-nav {
             display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
@@ -3591,7 +3590,7 @@
         .workout-dock #timer-widget {
             display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; position: static;
             width: 100%; max-width: none; margin: 0; border-radius: 14px; box-shadow: none;
-            padding: 5px 8px; gap: 8px; will-change: auto;
+            padding: 4px 8px 2px; gap: 8px; will-change: auto;
         }
         .workout-dock #timer-widget .timer-main-row { gap: 5px; }
         .workout-dock #timer-widget .timer-display { font-size: 1.15rem; min-width: 53px; }
@@ -3601,7 +3600,8 @@
         #view-workout :is(.edit-toggle-btn, .pair-complete):focus-visible,
         .workout-dock button:focus-visible { outline: 2px solid var(--nav-ink); outline-offset: -2px; }
         body:not(.signed-out):has(.workout-dock:not([hidden])) .toast {
-            bottom: calc(var(--bar-pad) + 73px + var(--dock-nav-space, 0px) + var(--dock-wrap-space, 0px));
+            /* Leave 8px above the 52px timer and 4px dock top. */
+            bottom: calc(var(--dock-bottom) + 64px + var(--dock-nav-space, 0px) + var(--dock-wrap-space, 0px));
         }
         body:has(.workout-dock-nav .coach-fab:not(.hidden)) { --dock-nav-space: 50px; }
         @media (max-width: 350px) {
@@ -9388,42 +9388,6 @@
                 }
             }
         });
-    </script>
-    <script>
-        /* Bottom-inset arbitration.
-           The layout reserves env(safe-area-inset-bottom) so floating controls
-           and scrolled content can run clear of the iPhone home indicator. That
-           reserve is honest only when the page itself reaches the screen's
-           bottom edge. Where an outer shell (a browser toolbar or an app
-           wrapper's own bottom bar) already holds that edge, the same reserve
-           reads as an empty strip, so it is dropped: the gesture area there
-           belongs to the outer shell, not the page. */
-        (function () {
-            var probe = null;
-            function updateBottomInset() {
-                var shell = document.querySelector('.app-viewport');
-                if (!shell || !document.body) return;
-                if (!probe) {
-                    probe = document.createElement('div');
-                    probe.setAttribute('aria-hidden', 'true');
-                    probe.style.cssText = 'position:fixed;bottom:0;left:0;width:0;height:0;' +
-                        'padding-bottom:var(--safe-bottom);box-sizing:content-box;' +
-                        'visibility:hidden;pointer-events:none;';
-                    document.body.appendChild(probe);
-                }
-                var inset = probe.offsetHeight;
-                var gap = window.screen.height - shell.getBoundingClientRect().bottom;
-                document.body.classList.toggle('bottom-inset-external', gap > inset + 8);
-            }
-            if (document.readyState === 'loading') {
-                document.addEventListener('DOMContentLoaded', updateBottomInset);
-            } else {
-                updateBottomInset();
-            }
-            window.addEventListener('load', updateBottomInset);
-            window.addEventListener('resize', updateBottomInset);
-            window.addEventListener('orientationchange', function () { setTimeout(updateBottomInset, 250); });
-        })();
     </script>
 </body>
 </html>
