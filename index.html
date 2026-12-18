@@ -1010,13 +1010,9 @@
         }
 
         .stage .last-time {
-            justify-content: center;
             margin-top: var(--s4);
             padding-top: var(--s3);
         }
-
-        .stage .last-time-arrow,
-        .stage .spark { margin-inline-start: var(--s2); }
 
         /* A superset puts two exercises on one slide, so each has to earn its
            height. The full-screen treatment above is for a single lift; here the
@@ -1584,74 +1580,129 @@
         .ctrl-btn { position: relative; }
         .ctrl-btn:active { transform: scale(0.9); }
 
-        /* ============ Reference strip ============
-           One place answers "how does today compare?" — previously this was split
-           between an inline plan hint and a separate last-time row, in two different
-           typographic treatments. Now it reads as a single system. */
-
+        /* ============ Previous workout ============ */
         .last-time {
-            display: flex;
-            align-items: center;
-            gap: var(--s2);
+            min-width: 0;
             margin-top: var(--s3);
             padding-top: var(--s2);
             border-top: 1px solid var(--rule-soft);
             font-size: var(--t-xs);
+            text-align: start;
+        }
+
+        .last-time-toggle {
+            display: flex;
+            align-items: center;
+            gap: var(--s2);
+            min-height: 44px;
+            padding-inline: var(--s1);
+            border-radius: var(--r-sm);
+            list-style: none;
             cursor: pointer;
+            touch-action: manipulation;
+            white-space: nowrap;
         }
 
-        .last-time-label {
-            color: var(--ink-faint);
-            flex-shrink: 0;
+        .last-time-toggle::-webkit-details-marker { display: none; }
+        .last-time-toggle:active { background: var(--surface-1); }
+        .last-time-toggle:focus-visible { outline: 2px solid var(--ink-soft); outline-offset: -2px; }
+
+        .last-time-title { font-size: var(--t-sm); font-weight: 700; }
+        .last-time-preview {
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: var(--ink-soft);
+        }
+        .last-time-chevron {
+            flex: none;
+            margin-inline-start: auto;
+            color: var(--ink-soft);
+        }
+        .last-time[open] > .last-time-toggle .last-time-chevron { transform: rotate(180deg); }
+
+        .last-time-detail {
+            display: grid;
+            gap: var(--s2);
+            padding: var(--s2) var(--s2) 0;
+        }
+        .last-time:not([open]) > .last-time-detail { display: none; }
+
+        .last-time-note { color: var(--ink-faint); margin: 0; }
+        .last-time-summary { color: var(--ink-soft); margin: 0; }
+        .last-time-sets {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            list-style: none;
+            margin: 0;
+            padding: 0;
         }
 
-        .last-time-figs {
+        .last-time-sets li {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 3px 7px;
+            border: 1px solid var(--rule);
+            border-radius: var(--r-md);
+            color: var(--ink-soft);
+        }
+
+        .last-time bdi {
             font-family: var(--mono);
             font-weight: 600;
-            color: var(--ink-soft);
             font-variant-numeric: tabular-nums;
         }
 
-        .last-time-arrow {
-            margin-inline-start: auto;
-            font-family: var(--mono);
-            font-weight: 700;
-            font-size: var(--t-sm);
-            color: var(--ink-faint);
-            flex-shrink: 0;
+        .last-time-compare {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+            line-height: 1.4;
         }
 
-        .last-time.up   .last-time-arrow { color: var(--done); }
-        .last-time.down .last-time-arrow { color: var(--alert); }
-
-        /* Sparkline — the last six readings, in the slot an arrow used to hold */
-        .spark {
-            margin-inline-start: auto;
-            flex-shrink: 0;
-            overflow: visible;
-            opacity: 0.85;
+        .last-time-compare th, .last-time-compare td {
+            padding: 3px 0;
+            text-align: center;
+            vertical-align: middle;
         }
 
+        .last-time-compare th:first-child {
+            width: 46%;
+            text-align: start;
+        }
+
+        .last-time-compare thead { color: var(--ink-faint); }
+        .last-time-compare tbody th { font-weight: 500; color: var(--ink-soft); }
+        .last-time-compare tbody tr { border-top: 1px solid var(--rule-soft); }
+
+        .last-time-chart-toggle {
+            display: inline-flex;
+            align-items: center;
+            min-height: 44px;
+            padding: 0 6px;
+            margin-inline-start: -6px;
+            border: 0;
+            background: none;
+            color: var(--ink-soft);
+            font: inherit;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .last-time-chart { display: flex; align-items: center; gap: var(--s3); color: var(--ink-soft); }
+        .last-time-chart[hidden] { display: none; }
+        .spark { flex-shrink: 0; overflow: visible; }
         .spark-line {
             fill: none;
-            stroke: var(--ink-faint);
+            stroke: var(--ink-soft);
             stroke-width: 1.5;
             stroke-linecap: round;
             stroke-linejoin: round;
             vector-effect: non-scaling-stroke;
         }
-
-        .spark-head { fill: var(--ink-faint); }
-
-        /* No change since the first reading — stays neutral rather than
-           colouring a non-event */
-        .spark.flat .spark-line { stroke: var(--ink-faint); }
-        .spark.flat .spark-head { fill: var(--ink-faint); }
-
-        .spark.up   .spark-line, .spark.up   .spark-head { stroke: var(--done);  fill: var(--done); }
-        .spark.up   .spark-line { fill: none; }
-        .spark.down .spark-line, .spark.down .spark-head { stroke: var(--alert); fill: var(--alert); }
-        .spark.down .spark-line { fill: none; }
+        .spark-head { fill: var(--ink-soft); }
 
         /* ============ Superset ============ */
 
@@ -4994,13 +5045,7 @@
                             workoutId: w.id || null,
                             durationSec: 0,
                             recovered: true,
-                            entries: list.map(ex => {
-                                const p = planOf(ex);
-                                return {
-                                    name: ex.name, weight: ex.weight, reps: ex.reps, sets: ex.sets,
-                                    planWeight: p.weight, planReps: p.reps, planSets: p.sets
-                                };
-                            })
+                            entries: list.map(snapshotSessionEntry)
                         });
                     }
                     list.forEach(ex => { ex.completed = false; delete ex.completedOn; });
@@ -5448,19 +5493,11 @@
             const label = stepper?.querySelector('.stepper-label');
             if (label) label.textContent = field === 'weight' ? 'משקל' : 'חזרות × סטים';
 
-            // The against-last-time arrow is also a function of the weight, so it
-            // has to move with it rather than waiting for the next full render
-            if (field === 'weight' && card) {
-                const strip = card.querySelector('.last-time');
-                const arrow = strip?.querySelector('.last-time-arrow');
-                const prev = lastPerformedFor(ex.name);
-                if (strip && prev) {
-                    const dir = trendAgainst(ex, prev);
-                    strip.classList.remove('up', 'down', 'same');
-                    strip.classList.add(dir);
-                    if (arrow) arrow.textContent = dir === 'up' ? '↑' : dir === 'down' ? '↓' : '=';
-                }
-            }
+            // Either scalar field can change the comparison. Update only its
+            // numbers so an expanded chart and the current editor stay in place.
+            const comparison = card?.querySelector('.last-time-metrics');
+            const prev = lastPerformedFor(ex.name);
+            if (comparison && prev?.performed) comparison.innerHTML = lastTimeComparison(ex, prev);
             return true;
         }
 
@@ -5472,31 +5509,32 @@
 
         function buildLastPerformedIndex() {
             const { clusterOf } = computeExerciseClusters();
-            const todayK = dayKeyOf(new Date().toISOString());
+            const todayK = todayKey();
+            const now = Date.now();
             const best = new Map();
 
             const consider = (name, iso, src, performed) => {
                 const root = clusterOf[normalizeExerciseName((name || '').trim())];
-                if (!root) return;
+                if (!root || !iso) return;
                 const t = new Date(iso).getTime();
-                if (!Number.isFinite(t)) return;
-
-                // "Last time" means before today — today's own numbers aren't a reference
-                if (dayKeyOf(iso) === todayK) return;
+                if (!Number.isFinite(t) || t > now) return;
+                // A coach import can create both today's open plan and a log
+                // entry with identical numbers. Keep today's records out of
+                // the previous-day reference instead of comparing it to itself.
+                if (dayKeyOf(iso) >= todayK) return;
 
                 const rec = { timestamp: t, weight: src.weight, reps: src.reps, sets: src.sets, setLog: src.setLog, performed };
                 const cur = best.get(root);
-                if (!cur) { best.set(root, rec); return; }
-
-                // Newer wins; on the same day a logged session beats a prescription
-                const sameDay = dayKeyOf(new Date(cur.timestamp).toISOString()) === dayKeyOf(iso);
-                if (t > cur.timestamp || (sameDay && performed && !cur.performed)) {
+                // A prescription must never replace a saved session. Choose the
+                // most recent record within each source, independent of order.
+                if (!cur || (performed && !cur.performed) ||
+                    (performed === cur.performed && t >= cur.timestamp)) {
                     best.set(root, rec);
                 }
             };
 
             stateWorkouts.forEach(w => {
-                w.exercises?.forEach(ex => consider(ex.name, w.date, ex, false));
+                w.exercises?.forEach(ex => consider(ex.name, w.date, planOf(ex), false));
             });
             sessionLog.forEach(s => {
                 s.entries?.forEach(e => consider(e.name, s.date, e, true));
@@ -5511,16 +5549,6 @@
 
         function lastPerformedFor(exerciseName) {
             return lastPerformedIndex.get(normalizeExerciseName((exerciseName || '').trim())) || null;
-        }
-
-        // "3 ימים", "שבוע", "3 שבועות" — precision isn't the point, recency is
-        // Was a day-count ("אתמול"/"לפני 3 ימים"/...) computed from raw
-        // elapsed hours rather than calendar days — a late-night entry could
-        // read as "yesterday" two calendar days later. Simplified to a flat
-        // label instead of fixing that math, since the exact gap wasn't the
-        // point of this line anyway.
-        function describeGap(timestamp) {
-            return 'אימון קודם';
         }
 
         // ============ SPARKLINE ============
@@ -5568,29 +5596,32 @@
         function buildSparkIndex() {
             const { clusterOf } = computeExerciseClusters();
             const series = new Map();
-
-            const add = (name, iso, src) => {
-                const root = clusterOf[normalizeExerciseName((name || '').trim())];
-                if (!root) return;
-                const t = new Date(iso).getTime();
-                if (!Number.isFinite(t)) return;
-                const v = entryVolume(src);
-                if (!v) return;
-                if (!series.has(root)) series.set(root, new Map());
-                // One reading per day; a logged session overwrites the plan
-                series.get(root).set(dayKeyOf(iso), { t, v, weight: src.weight, reps: src.reps, sets: src.sets, setLog: src.setLog });
-            };
-
-            stateWorkouts.forEach(w => w.exercises?.forEach(ex => add(ex.name, w.date, ex)));
-            sessionLog.forEach(s => s.entries?.forEach(e => add(e.name, s.date, e)));
-
-            sparkIndex = new Map();
-            series.forEach((days, root) => {
-                const pts = Array.from(days.values()).sort((a, b) => a.t - b.t).slice(-6);
-                // Keep the full points: the line is drawn from volume, but the colour
-                // is decided by our effort rule on the last two readings.
-                if (pts.length >= 2) sparkIndex.set(root, pts);
+            const todayK = todayKey();
+            sessionLog.forEach(session => {
+                if (!session.date) return;
+                const t = new Date(session.date).getTime();
+                if (!Number.isFinite(t) || dayKeyOf(session.date) >= todayK) return;
+                session.entries?.forEach(e => {
+                    const root = clusterOf[normalizeExerciseName((e.name || '').trim())];
+                    const metrics = lastTimeMetrics(e);
+                    if (!root || !metrics) return;
+                    if (!series.has(root)) series.set(root, []);
+                    series.get(root).push({ t, v: metrics.volume });
+                });
             });
+
+            const latestByRoot = new Map();
+            series.forEach((points, root) => {
+                if (points.length < 2) return;
+                const latest = points.sort((a, b) => a.t - b.t).slice(-6);
+                if (latest.some(p => p.v > 0)) latestByRoot.set(root, latest);
+            });
+            // Aliases display the same exercise series as the last-performed card.
+            sparkIndex = new Map();
+            for (const key in clusterOf) {
+                const points = latestByRoot.get(clusterOf[key]);
+                if (points) sparkIndex.set(key, points);
+            }
         }
 
         // ============ SESSION-TO-SESSION TREND ============
@@ -5685,13 +5716,8 @@
             const path = coords.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
             const last = coords[coords.length - 1];
 
-            // Colour follows our rule — any increase (weight, reps or sets) vs the
-            // previous session is up, even if volume fell — so it agrees with the
-            // arrows in the log and against last time, instead of last-vs-first volume.
-            const dir = readingTrend(pts[pts.length - 1], pts[pts.length - 2]);
-            const tone = dir === 'up' ? 'up' : dir === 'down' ? 'down' : 'flat';
-
-            return `<svg class="spark ${tone}" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">
+            // Neutral line: external-load volume, not a strength verdict.
+            return `<svg class="spark" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="נפח כולל באימונים שנרשמו">
                 <path class="spark-line" d="${path}"/>
                 <circle class="spark-head" cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="2.2"/>
             </svg>`;
@@ -5881,12 +5907,25 @@
             }
         }
 
-        // The sparkline is a tap on the last-time row away, not drawn by
-        // default on every card — see generateInlineExerciseRow.
         function toggleSpark(index) {
+            const button = document.getElementById(`last-time-chart-button-${index}`);
+            const panel = document.getElementById(`last-time-chart-${index}`);
+            if (!button || !panel) return;
             triggerHaptic(6);
-            sparkOpenIndex = (sparkOpenIndex === index) ? null : index;
-            patchExerciseCard(index);
+            if (sparkOpenIndex !== null && sparkOpenIndex !== index) {
+                const prior = document.getElementById(`last-time-chart-${sparkOpenIndex}`);
+                const priorButton = document.getElementById(`last-time-chart-button-${sparkOpenIndex}`);
+                if (prior) prior.hidden = true;
+                if (priorButton) {
+                    priorButton.setAttribute('aria-expanded', 'false');
+                    priorButton.textContent = 'גרף נפח';
+                }
+            }
+            const open = panel.hidden;
+            sparkOpenIndex = open ? index : null;
+            panel.hidden = !open;
+            button.setAttribute('aria-expanded', String(open));
+            button.textContent = open ? 'הסתר גרף נפח' : 'גרף נפח';
         }
 
         function saveNoteValue(exerciseIndex, value) {
@@ -6661,7 +6700,7 @@
             // A tap that starts on an actual control (checkbox, stepper,
             // note icon, link) is that control's tap, never a drag — even
             // after holding it half a second.
-            if (e.target.closest('input, textarea, button, a')) return;
+            if (e.target.closest('input, textarea, button, a, .last-time-toggle')) return;
 
             const startX = e.clientX, startY = e.clientY;
             let moved = false;
@@ -6962,6 +7001,24 @@
 
         let sessionLog = [];
 
+        function snapshotSessionEntry(ex) {
+            const p = planOf(ex);
+            return {
+                name: ex.name,
+                weight: ex.weight,
+                reps: ex.reps,
+                sets: ex.sets,
+                planWeight: p.weight,
+                planReps: p.reps,
+                planSets: p.sets,
+                // Both finishing and recovering a workout must keep the full
+                // set list, not just its scalar summary (the heaviest set).
+                ...(hasSetLog(ex) ? { setLog: ex.setLog.map(s => ({ weight: s.weight, reps: s.reps })) } : {}),
+                ...(hasSetLog(p) ? { planSetLog: p.setLog.map(s => ({ weight: s.weight, reps: s.reps })) } : {}),
+                ...(ex.notes ? { note: ex.notes } : {})
+            };
+        }
+
         function makeSessionFromWorkout(workout, durationSec) {
             const performed = workout.exercises.filter(isCompletedToday);
             if (performed.length === 0) return null;
@@ -6971,26 +7028,7 @@
                 date: new Date().toISOString(),
                 workoutId: workout.id || null,
                 durationSec: durationSec || 0,
-                entries: performed.map(ex => {
-                    const p = planOf(ex);
-                    return {
-                        name: ex.name,
-                        weight: ex.weight,
-                        reps: ex.reps,
-                        sets: ex.sets,
-                        // Keep the prescription alongside, so "planned vs done"
-                        // stays answerable years later
-                        planWeight: p.weight,
-                        planReps: p.reps,
-                        planSets: p.sets,
-                        // Per-set detail travels with the entry when it exists
-                        ...(hasSetLog(ex) ? { setLog: ex.setLog.map(s => ({ weight: s.weight, reps: s.reps })) } : {}),
-                        ...(hasSetLog(p) ? { planSetLog: p.setLog.map(s => ({ weight: s.weight, reps: s.reps })) } : {}),
-                        // Carry the note along too, so a session keeps the context
-                        // that was true when it happened
-                        ...(ex.notes ? { note: ex.notes } : {})
-                    };
-                })
+                entries: performed.map(snapshotSessionEntry)
             };
         }
 
@@ -7525,11 +7563,96 @@
             queueSync('/workouts', () => stateWorkouts);
         }
 
-        // Compares today's effort with the previous session on the same lift.
-        // Any increase — weight, reps or sets — reads as up, even if another
-        // metric drops (heavier for fewer reps still counts as progress).
-        function trendAgainst(ex, prev) {
-            return readingTrend(ex, prev);
+        // A nonempty setLog is authoritative; the scalar weight/reps fields
+        // sometimes hold only its heaviest set. Without a setLog, the old
+        // format stored one weight and rep count for the entire exercise.
+        function lastTimeNumber(value, minimum, integer = false) {
+            if (typeof value !== 'number' && (typeof value !== 'string' || !value.trim())) return null;
+            const n = Number(value);
+            return Number.isFinite(n) && n >= minimum && (!integer || Number.isInteger(n)) ? n : null;
+        }
+
+        function lastTimeFormat(n) {
+            return n === null ? '—' : n.toLocaleString('he-IL', { maximumFractionDigits: 2 });
+        }
+
+        function lastTimeMetrics(entry) {
+            const givenSets = hasSetLog(entry);
+            const setCount = givenSets ? 1 : lastTimeNumber(entry.sets, 1, true);
+            if (setCount === null) return null;
+            const rows = givenSets ? entry.setLog : [entry];
+            let maxWeight = 0, totalReps = 0, volume = 0;
+            for (const row of rows) {
+                const weight = lastTimeNumber(row?.weight, 0);
+                const reps = lastTimeNumber(row?.reps, 1, true);
+                if (weight === null || reps === null) return null;
+                maxWeight = Math.max(maxWeight, weight);
+                totalReps += reps * setCount;
+                volume += weight * reps * setCount;
+            }
+            return Number.isFinite(volume) && Number.isFinite(totalReps) ? { maxWeight, volume, totalReps } : null;
+        }
+
+        function lastTimeComparison(ex, prev) {
+            const current = lastTimeMetrics(ex);
+            const previous = lastTimeMetrics(prev);
+            if (!current || !previous) return '<p class="last-time-note">אין מספיק נתונים להשוואה</p>';
+            const row = (label, before, after) => `<tr><th scope="row">${label}</th>
+                <td><bdi dir="ltr">${lastTimeFormat(before)}</bdi></td>
+                <td><bdi dir="ltr">${lastTimeFormat(after)}</bdi></td></tr>`;
+            const bodyweight = current.maxWeight === 0 && previous.maxWeight === 0;
+            return `<table class="last-time-compare" aria-label="השוואת נתוני האימון">
+                <thead><tr><th scope="col">מדד</th><th scope="col">קודם</th><th scope="col">עכשיו</th></tr></thead>
+                <tbody>${bodyweight
+                    ? row('סה״כ חזרות', previous.totalReps, current.totalReps)
+                    : row('משקל מרבי (ק״ג)', previous.maxWeight, current.maxWeight) +
+                      row('נפח כולל (ק״ג)', previous.volume, current.volume)}</tbody>
+            </table>`;
+        }
+
+        function renderLastTime(ex, prev, index) {
+            if (!prev) return '';
+            const detailed = hasSetLog(prev);
+            const fmt = (value, minimum, integer) => lastTimeFormat(lastTimeNumber(value, minimum, integer));
+            const sets = detailed
+                ? `<p class="last-time-note">משקל (ק״ג) × חזרות</p>
+                   <ol class="last-time-sets" role="list">${prev.setLog.map((set, i) => `<li>
+                       <span>סט ${i + 1}</span><bdi dir="ltr">${fmt(set?.weight, 0)} × ${fmt(set?.reps, 1, true)}</bdi>
+                   </li>`).join('')}</ol>`
+                : `<p class="last-time-summary"><bdi dir="ltr">${fmt(prev.sets, 1, true)}</bdi> סטים ·
+                       <bdi dir="ltr">${fmt(prev.reps, 1, true)}</bdi> חזרות ·
+                       <bdi dir="ltr">${fmt(prev.weight, 0)}</bdi> ק״ג</p>
+                   <p class="last-time-note">נשמר סיכום בלבד, ללא פירוט סטים</p>`;
+            const previous = lastTimeMetrics(prev);
+            const preview = previous
+                ? (previous.maxWeight > 0
+                    ? `<bdi dir="ltr">${fmt(detailed ? prev.setLog.length : prev.sets, 1, true)}</bdi> סטים · עד <bdi dir="ltr">${lastTimeFormat(previous.maxWeight)}</bdi> ק״ג`
+                    : `<bdi dir="ltr">${lastTimeFormat(previous.totalReps)}</bdi> חזרות בסה״כ`)
+                : 'הצג פירוט';
+            const spark = prev.performed ? sparklineFor(ex.name) : '';
+            const open = sparkOpenIndex === index;
+            return `<details class="last-time">
+                <summary class="last-time-toggle">
+                    <span class="last-time-title">${prev.performed ? 'אימון קודם' : 'תוכנית קודמת'}</span>
+                    <span class="last-time-preview">${preview}</span>
+                    <svg class="last-time-chevron" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                        <path d="M4 6.5 8 10.5 12 6.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </summary>
+                <div class="last-time-detail">
+                    ${sets}
+                    ${prev.performed
+                        ? `<div class="last-time-metrics">${lastTimeComparison(ex, prev)}</div>`
+                        : '<p class="last-time-note">אין אימון קודם שנשמר ביומן</p>'}
+                    ${spark ? `<div>
+                        <button class="last-time-chart-toggle" type="button" id="last-time-chart-button-${index}"
+                            aria-controls="last-time-chart-${index}" aria-expanded="${open}" onclick="toggleSpark(${index})">${open ? 'הסתר גרף נפח' : 'גרף נפח'}</button>
+                        <div class="last-time-chart" id="last-time-chart-${index}"${open ? '' : ' hidden'}>
+                            ${spark}<span>נפח כולל באימונים קודמים</span>
+                        </div>
+                    </div>` : ''}
+                </div>
+            </details>`;
         }
 
         // ---- Per-set editing ----
@@ -7605,36 +7728,7 @@
 
         function generateInlineExerciseRow(ex, index, compact = false) {
             const isDone = isCompletedToday(ex);
-            // The question you actually ask mid-set: what did I lift last time?
-            // No plan comparison here — that's the coach-update FAB's job now.
-            const prev = lastPerformedFor(ex.name);
-            const sparkOpen = sparkOpenIndex === index;
-            let prevRow = '';
-            if (prev) {
-                // Progress is total work, not load alone — more reps at the same
-                // weight is still a step forward.
-                const dir = trendAgainst(ex, prev);
-                const arrow = dir === 'up' ? '↑' : dir === 'down' ? '↓' : '=';
-                // The sparkline is a tap away rather than always drawn — the
-                // arrow already answers "better or worse", so the graph is
-                // detail you ask for, not something every card carries.
-                const spark = sparkOpen ? sparklineFor(ex.name) : '';
-                const gapLabel = describeGap(prev.timestamp);
-                // A per-set reading has no single "weight" worth quoting — show
-                // the sets themselves, same shorthand as the log screen, so the
-                // one thing this strip exists for (what did I lift last time)
-                // doesn't quietly collapse to just the heaviest set.
-                const figs = hasSetLog(prev)
-                    ? prev.setLog.map(s => `${s.weight}×${s.reps}`).join(' · ')
-                    : `${prev.weight} · ${prev.reps}×${prev.sets}`;
-                const trailer = spark || `<span class="last-time-arrow">${arrow}</span>`;
-                prevRow = `
-                    <div class="last-time ${dir}" onclick="toggleSpark(${index})" role="button" tabindex="0" aria-label="הצג מגמה">
-                        <span class="last-time-label">${gapLabel}</span>
-                        <span class="last-time-figs">${figs}</span>
-                        ${trailer}
-                    </div>`;
-            }
+            const prevRow = renderLastTime(ex, lastPerformedFor(ex.name), index);
 
             // Per-set mode swaps the two summary tiles for one editable row per set.
             // Off by default, so a scalar card is byte-for-byte what it was before.
