@@ -3703,6 +3703,86 @@
             cursor: pointer;
         }
         .remove-exercise-actions button[data-remove-confirm] { background: #b4232b; color: #fff; }
+        /* Progress: same surfaces and app chrome, compact readout first. */
+        #view-progress { --pgn-signal: var(--nav-ink); --pgn-wash: var(--nav-wash); color:var(--ink); }
+        #view-progress .view-title { margin-bottom:4px; overflow-wrap:anywhere; }
+        #view-progress .pgn-intro { margin-bottom:15px; color:var(--ink-soft); font-size:var(--t-sm); }
+        #view-progress :is(button,summary):focus-visible { outline:2px solid var(--pgn-signal); outline-offset:-3px; border-radius:9px; }
+        #view-progress button { font-family:inherit; }
+        #view-progress summary { list-style:none; cursor:pointer; }
+        #view-progress summary::-webkit-details-marker { display:none; }
+        .pgn-period { display:grid; grid-template-columns:repeat(3,1fr); gap:3px; padding:3px; border-radius:12px; background:var(--surface-2); border:1px solid var(--rule-soft); margin-bottom:5px; }
+        .pgn-period button { min-height:44px; font-size:var(--t-sm); color:var(--ink-soft); font-weight:650; border:0; border-radius:9px; background:transparent; cursor:pointer; }
+        .pgn-period button[aria-pressed='true'] { color:var(--pgn-signal); background:var(--surface-1); box-shadow:var(--shadow-1); }
+        .pgn-date { color:var(--ink-soft); font-size:var(--t-xs); margin:0 1px 11px; }
+        .pgn-panel { background:var(--surface-1); border:1px solid var(--rule-soft); border-radius:17px; box-shadow:0 1px 2px rgb(0 0 0 / 4%); overflow:hidden; }
+        .pgn-sum, .pgn-info, .pgn-lift { display:flex; align-items:center; width:100%; gap:9px; text-align:start; background:transparent; color:var(--ink); padding:10px 12px; border:0; cursor:pointer; }
+        .pgn-sum { min-height:60px; }
+        .pgn-info, .pgn-lift { min-height:52px; }
+        .pgn-sum strong, .pgn-info strong, .pgn-lift strong { display:block; line-height:1.25; overflow-wrap:anywhere; }
+        .pgn-sum strong { font-size:1.06rem; font-weight:750; letter-spacing:-.018em; }
+        .pgn-sum strong > span { display:inline-block; }
+        .pgn-info strong, .pgn-lift strong { font-size:var(--t-md); font-weight:700; }
+        .pgn-meta { display:block; color:var(--ink-soft); font-size:var(--t-xs); margin-top:3px; line-height:1.36; overflow-wrap:anywhere; }
+        .pgn-dot { margin-inline:4px; }
+        .pgn-dot, .pgn-caret { color:var(--ink-soft); }
+        .pgn-caret, .pgn-icon { display:block; flex:none; }
+        .pgn-panel > summary .pgn-caret, .pgn-all > summary .pgn-caret, .pgn-no-tag > summary .pgn-caret { transition:transform .18s ease; }
+        details[open].pgn-panel > summary .pgn-caret, details[open].pgn-all > summary .pgn-caret, details[open].pgn-no-tag > summary .pgn-caret { transform:rotate(180deg); }
+        .pgn-fill { flex:1; min-width:0; }
+        .pgn-tile { display:grid; place-items:center; width:32px; height:32px; color:var(--pgn-signal); background:var(--pgn-wash); border-radius:10px; flex:none; }
+        .pgn-green { color:var(--pgn-signal); }
+        .pgn-section-title { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:2px 6px; margin:16px 1px 6px; }
+        .pgn-section-title h2 { font-weight:750; font-size:1.06rem; }
+        .pgn-section-title span { color:var(--ink-soft); font-size:var(--t-xs); }
+        .pgn-lift + .pgn-lift, .pgn-info + .pgn-info, .pgn-log + .pgn-log { border-top:1px solid var(--rule-soft); }
+        .pgn-spark { display:block; color:var(--ink-soft); flex:none; }
+        .pgn-spark.positive { color:var(--pgn-signal); }
+        .pgn-all, .pgn-all > div, .pgn-detail-section > .pgn-content, .pgn-history > div { border-top:1px solid var(--rule-soft); }
+        .pgn-all > summary { display:flex; align-items:center; justify-content:center; gap:4px; min-height:44px; font-size:var(--t-sm); font-weight:720; color:var(--pgn-signal); }
+        .pgn-prompt { display:flex; align-items:flex-start; gap:8px; border-radius:14px; background:var(--gold-wash); color:var(--gold); margin-top:11px; padding:10px 12px; }
+        .pgn-prompt strong { font-size:var(--t-sm); }
+        .pgn-prompt p { color:var(--ink); font-size:var(--t-xs); margin-top:3px; overflow-wrap:anywhere; }
+        .pgn-content { padding:12px 13px 13px; }
+        .pgn-content h3 { font-size:var(--t-md); margin-bottom:3px; }
+        .pgn-note { font-size:var(--t-xs); color:var(--ink-soft); line-height:1.45; }
+        .pgn-my { margin-top:8px; }
+        .pgn-method { border-top:1px solid var(--rule-soft); padding-top:8px; color:var(--ink-soft); font-size:var(--t-xs); line-height:1.45; }
+        .pgn-chart { display:block; width:100%; height:auto; margin-top:7px; }
+        .pgn-grid { fill:none; stroke:var(--rule); stroke-width:1; }
+        .pgn-axis { fill:var(--ink-soft); font-size:10px; font-weight:600; }
+        .pgn-chart-value { fill:var(--ink); font-size:12px; font-weight:750; }
+        .pgn-bar { fill:color-mix(in srgb, var(--pgn-signal) 48%, var(--surface-1)); }
+        .pgn-bar.is-last { fill:var(--pgn-signal); }
+        .pgn-stats { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:9px; }
+        .pgn-stats > div { background:var(--surface-2); border-radius:10px; padding:8px 10px; }
+        .pgn-stats strong { font-size:var(--t-md); }
+        .pgn-stats small { display:block; color:var(--ink-soft); font-size:var(--t-xs); }
+        .pgn-back { display:flex; align-items:center; gap:4px; min-height:44px; color:var(--pgn-signal); font-size:var(--t-sm); font-weight:700; border:0; background:transparent; cursor:pointer; }
+        .pgn-lift-hero { padding:13px; margin:11px 0; color:var(--ink); background:var(--pgn-wash); }
+        .pgn-lift-hero strong { font-size:1.22rem; color:var(--pgn-signal); overflow-wrap:anywhere; }
+        .pgn-lift-hero p { font-size:var(--t-sm); margin-top:2px; }
+        .pgn-empty, .pgn-disclaimer { background:var(--surface-2); color:var(--ink-soft); padding:10px 12px; border-radius:10px; margin-top:12px; font-size:var(--t-xs); }
+        .pgn-history, .pgn-detail-section + .pgn-detail-section { margin-top:10px; }
+        .pgn-log { display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:55px; padding:9px 13px; font-size:var(--t-sm); }
+        .pgn-set-breakdown { max-inline-size:100%; }
+        .pgn-result { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:7px 0; color:var(--ink-soft); font-size:var(--t-sm); }
+        .pgn-result strong { color:var(--ink); }
+        .pgn-result + .pgn-result { border-top:1px solid var(--rule-soft); }
+        .pgn-muscle + .pgn-muscle { margin-top:10px; }
+        .pgn-muscle > div:first-child { display:flex; justify-content:space-between; flex-wrap:wrap; gap:2px 8px; font-size:var(--t-sm); }
+        .pgn-muscle > div:first-child > span { color:var(--ink-soft); }
+        .pgn-track { height:6px; border-radius:6px; background:var(--surface-2); margin-top:5px; overflow:hidden; }
+        .pgn-track i { display:block; height:100%; border-radius:6px; background:var(--pgn-signal); }
+        .pgn-no-tag { border-top:1px solid var(--rule-soft); margin-top:10px; }
+        .pgn-no-tag > summary { display:flex; align-items:center; justify-content:space-between; min-height:44px; color:var(--pgn-signal); font-size:var(--t-sm); font-weight:650; }
+        .pgn-no-tag li { display:flex; justify-content:space-between; gap:8px; border-top:1px solid var(--rule-soft); font-size:var(--t-xs); padding:5px 0; }
+        @media(max-width:355px) {
+            .pgn-sum strong { font-size:var(--t-md); display:flex; gap:2px 7px; flex-wrap:wrap; }
+            .pgn-sum .pgn-dot { display:none; }
+            .pgn-lift { gap:6px; }
+            .pgn-spark { max-width:45px; }
+        }
     </style>
 </head>
 <body>
@@ -3820,33 +3900,14 @@
                 <!-- VIEW: PROGRESS -->
                 <div id="view-progress" class="tab-view">
                     <div id="progress-main">
-                        <div class="view-title"><span data-icon="trendingUp" data-icon-size="22"></span> ההתקדמות שלי</div>
+                        <h1 class="view-title">ההתקדמות שלי</h1>
                         <div id="progress-body"></div>
                     </div>
 
-                    <!-- One exercise in depth, opened from any lift row above -->
-                    <div id="analytics-detail" style="display:none;">
-                        <button class="ov-back" onclick="closeExerciseDetail()">‹ חזרה</button>
-                        <div class="view-title" id="detail-title" style="font-size:var(--t-lg);"></div>
-
-                        <div id="analytics-panel">
-                            <div class="metrics-row">
-                                <div class="metric-tile">
-                                    <div>משקל שיא</div>
-                                    <div class="val" id="meta-pr">0</div>
-                                </div>
-                                <div class="metric-tile">
-                                    <div>אימונים</div>
-                                    <div class="val" id="meta-count">0</div>
-                                </div>
-                            </div>
-
-                            <div class="graph-container" id="graph-wrapper"></div>
-
-                            <h4 style="margin-bottom:10px; color:var(--ink-faint); font-size:var(--t-micro); letter-spacing:.06em; text-transform:uppercase;">היסטוריה</h4>
-                            <div id="analytics-logs"></div>
-                        </div>
-                        <div id="analytics-empty" class="empty-state" style="display:none;"></div>
+                    <div id="analytics-detail" hidden>
+                        <button class="pgn-back" type="button" onclick="closeExerciseDetail()"><span dir="ltr" aria-hidden="true">›</span> חזרה להתקדמות</button>
+                        <div class="view-title" id="detail-title" tabindex="-1" role="heading" aria-level="2"></div>
+                        <div id="pg-detail-content"></div>
                     </div>
                 </div>
 
@@ -4521,9 +4582,7 @@
                 renderBodyWeightTab();
             }
 
-            if (tabId === 'view-analytics') {
-                closeExerciseDetail();
-            }
+            if (tabId !== 'view-progress') closeExerciseDetail(false);
 
             // The rest timer belongs to the workout, not to analytics or settings
             syncTimerVisibility(tabId);
@@ -5903,624 +5962,394 @@
             queueSync('/workouts', () => stateWorkouts);
         }
 
-        // ============ PROGRESS ============
-        // Progress is easy to lose sight of from inside it: you feel the last
-        // session, not the last three months. This works entirely from what was
-        // actually logged — flat stretches show up as flat.
-
-        // One pass over every record, shared by all the reports. Each of them used
-        // to walk the whole history separately; on the Progress screen that meant
-        // scanning the same data four times over.
-        let readingsCache = null;
-
-        function allReadings() {
-            if (readingsCache) return readingsCache;
-
-            const { clusterOf, exerciseMap } = computeExerciseClusters();
-            const series = new Map();
-
-            const add = (name, iso, src, performed) => {
-                const root = clusterOf[normalizeExerciseName((name || '').trim())];
-                if (!root) return;
-                const t = new Date(iso).getTime();
-                if (!Number.isFinite(t)) return;
-                if (!series.has(root)) series.set(root, new Map());
-                const day = dayKeyOf(iso);
-                const seen = series.get(root).get(day);
-                // A logged session outranks a prescription for the same day
-                if (!seen || performed) {
-                    series.get(root).set(day, { t, weight: src.weight, reps: src.reps, sets: src.sets, setLog: src.setLog, performed });
-                }
-            };
-
-            stateWorkouts.forEach(w =>
-                w.exercises?.forEach(ex => add(ex.name, w.date, ex, false)));
-            sessionLog.forEach(sn =>
-                sn.entries?.forEach(e => add(e.name, sn.date, e, true)));
-
-            const out = new Map();
-            series.forEach((days, root) => {
-                out.set(root, {
-                    display: exerciseMap.get(root) || root,
-                    points: Array.from(days.values()).sort((a, b) => a.t - b.t)
-                });
-            });
-
-            readingsCache = out;
-            return out;
-        }
-
-        // Weight gained on each lift within a window. Separate from the overview's
-        // lifetime delta on purpose: "up 2 kg on bench" is about recent work, and
-        // a gain from a year ago would drown that out.
-        function buildWeightGains(withinDays) {
-            const cutoff = Date.now() - withinDays * 86400000;
-            const gains = [];
-
-            allReadings().forEach(({ display, points }) => {
-                // Compare the latest session with the one immediately before it,
-                // not with where the window happens to begin. "Up 2.5 kg" should
-                // mean the step you just took, not a total accumulated over two
-                // months — that number stops being actionable.
-                if (points.length < 2) return;
-
-                const end = points[points.length - 1];
-                const prev = points[points.length - 2];
-
-                // The step has to be recent to be worth reporting
-                if (end.t < cutoff) return;
-
-                // Per-set exercises don't have a single "weight" that moved — their
-                // progress is total volume. Give them their own kind of gain row.
-                if (hasSetLog(end) || hasSetLog(prev)) {
-                    const vGain = Math.round(entryVolume(end) - entryVolume(prev));
-                    if (vGain > 0) {
-                        gains.push({
-                            type: 'volume', display,
-                            fromLabel: `${Math.round(entryVolume(prev))}`, toLabel: `${Math.round(entryVolume(end))}`,
-                            badge: `+${vGain}<small> נפח</small>`,
-                            gain: vGain, lastSeen: end.t, since: prev.t
-                        });
-                    }
-                    return;
-                }
-
-                const wGain = end.weight - prev.weight;
-                const rGain = (end.reps || 0) - (prev.reps || 0);
-
-                // A heavier top set is the headline kind of progress. But adding
-                // reps at the same weight is progress too — it used to be invisible
-                // here, so surface it as its own row and give rep gains their credit.
-                if (wGain > 0) {
-                    const kg = Math.round(wGain * 100) / 100;
-                    gains.push({
-                        type: 'weight', display,
-                        from: prev.weight, to: end.weight,
-                        fromLabel: `${prev.weight}`, toLabel: `${end.weight}`,
-                        badge: `+${kg}`,
-                        gain: kg, lastSeen: end.t, since: prev.t
-                    });
-                } else if (wGain === 0 && rGain > 0) {
-                    gains.push({
-                        type: 'reps', display,
-                        from: prev.reps, to: end.reps,
-                        fromLabel: `${prev.reps}`, toLabel: `${end.reps}`,
-                        badge: `+${rGain}<small> חז׳</small>`,
-                        gain: rGain, lastSeen: end.t, since: prev.t
-                    });
-                }
-            });
-
-            // Weight gains lead (the kg story); then rep gains, then volume gains
-            const rank = { weight: 0, reps: 1, volume: 2 };
-            gains.sort((a, b) => (rank[a.type] - rank[b.type]) || (b.gain - a.gain));
-            return gains;
-        }
-
-        // ============ MUSCLE GROUP BALANCE ============
-        // The one report here that changes a decision rather than just reporting:
-        // it shows which parts of the body are moving and which are being left
-        // behind, so you know what to raise with your trainer.
-        function buildGroupBalance(withinDays, knownGains) {
-            const cutoff = Date.now() - withinDays * 86400000;
-            const { clusterOf, exerciseMap } = computeExerciseClusters();
-
-            const groups = {};
-            const ensure = (key) => {
-                if (!groups[key]) groups[key] = { key, label: MUSCLE_GROUPS[key].label,
-                    emoji: MUSCLE_GROUPS[key].emoji, sets: 0, volume: 0, lifts: new Set(), gaining: new Set() };
-                return groups[key];
-            };
-
-            // What was actually performed in the window
-            sessionLog.forEach(s => {
-                if (new Date(s.date).getTime() < cutoff) return;
-                s.entries?.forEach(e => {
-                    const root = clusterOf[normalizeExerciseName((e.name || '').trim())];
-                    const display = exerciseMap.get(root) || e.name;
-                    const g = ensure(categorizeExercise(display));
-                    g.sets += e.sets || 0;
-                    g.volume += entryVolume(e);
-                    g.lifts.add(root || display);
-                });
-            });
-
-            // Which of those lifts are going up. Accepts a precomputed list so the
-            // caller doesn't pay for the same pass twice.
-            (knownGains || buildWeightGains(withinDays)).forEach(gain => {
-                const g = groups[categorizeExercise(gain.display)];
-                if (g) g.gaining.add(gain.display);
-            });
-
-            const list = Object.values(groups).map(g => ({
-                ...g,
-                lifts: g.lifts.size,
-                gaining: g.gaining.size
-            })).filter(g => g.sets > 0);
-
-            const maxSets = Math.max(...list.map(g => g.sets), 1);
-            list.forEach(g => {
-                g.share = Math.round((g.sets / maxSets) * 100);
-                g.movingPct = g.lifts ? Math.round((g.gaining / g.lifts) * 100) : 0;
-            });
-
-            list.sort((a, b) => b.sets - a.sets);
-            return list;
-        }
-
-        function monthKey(iso) {
-            const d = new Date(iso);
-            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-        }
-
-        function monthLabel(key) {
-            const months = ['ינו','פבר','מרץ','אפר','מאי','יונ','יול','אוג','ספט','אוק','נוב','דצמ'];
-            const [y, m] = key.split('-').map(Number);
-            return `${months[m - 1]} ${String(y).slice(2)}`;
-        }
-
-        function buildProgressReport(windowDays = 60) {
-            if (!sessionLog.length) return null;
-
-            const sorted = [...sessionLog].sort((a, b) => new Date(a.date) - new Date(b.date));
-
-            // Volume per month, kept only for the month-over-month figure that
-            // now sits in the headline — the standalone chart it once fed was
-            // removed because raw volume said little on its own.
-            const byMonth = new Map();
-            sorted.forEach(s => {
-                const k = monthKey(s.date);
-                if (!byMonth.has(k)) byMonth.set(k, { volume: 0 });
-                byMonth.get(k).volume += sessionVolume(s);
-            });
-            const months = Array.from(byMonth.entries())
-                .map(([key, v]) => ({ key, label: monthLabel(key), ...v }));
-
-            let momentum = null;
-            if (months.length >= 2) {
-                const prev = months[months.length - 2];
-                const curr = months[months.length - 1];
-                if (prev.volume > 0) {
-                    momentum = {
-                        pct: Math.round(((curr.volume - prev.volume) / prev.volume) * 100),
-                        from: prev.label, to: curr.label
-                    };
-                }
-            }
-
-            // Consistency: sessions per week over the last eight
-            const weeks = [];
-            const now = new Date();
-            for (let w = 7; w >= 0; w--) {
-                const end = new Date(now); end.setDate(end.getDate() - w * 7);
-                const start = new Date(end); start.setDate(start.getDate() - 7);
-                weeks.push({
-                    count: sorted.filter(s => {
-                        const t = new Date(s.date);
-                        return t > start && t <= end;
-                    }).length
-                });
-            }
-
-            const gains = buildWeightGains(windowDays);
-            // The kg headline counts only weight gains — rep-only rows still show
-            // in the list below, but they don't add kilos to the total.
-            const weightGains = gains.filter(g => g.type === 'weight');
-            const totalGain = weightGains.reduce((n, g) => n + g.gain, 0);
-            const balance = buildGroupBalance(windowDays, gains);
-            const stalled = buildExerciseOverview().filter(r => r.state === 'stalled');
-            const adherence = buildAdherence(windowDays);
-            const blocks = buildBlockProgress();
-
-            return {
-                sessions: sorted.length,
-                weeks, momentum, windowDays,
-                gains, totalGain, weightGainCount: weightGains.length, balance, stalled,
-                adherence, blocks
-            };
-        }
-
-
-        // ============ ADHERENCE ============
-        // Every logged entry carries what the trainer prescribed alongside what
-        // was actually done. No commercial tracker can compute this — they have
-        // no plan to compare against. It answers "am I doing the programme, or
-        // drifting from it?" Classification uses the same rule as the trend
-        // arrows: exceeding the plan on ANY axis — weight, reps or sets — counts
-        // as meeting it, even when another axis falls short.
-        function buildAdherence(withinDays) {
-            const cutoff = Date.now() - withinDays * 86400000;
-            let above = 0, on = 0, below = 0, unknown = 0;
-            const shortfalls = new Map();
-
-            sessionLog.forEach(s => {
-                if (new Date(s.date).getTime() < cutoff) return;
-                s.entries?.forEach(e => {
-                    if (e.planWeight == null || e.planReps == null) { unknown++; return; }
-
-                    // Carry the per-set plan so the comparison matches the actual
-                    const plan = { weight: e.planWeight, reps: e.planReps, sets: e.planSets ?? e.sets, setLog: e.planSetLog };
-                    const dir = readingTrend(e, plan);
-
-                    if (dir === 'up') above++;          // beat the plan on some axis
-                    else if (dir === 'same') on++;      // matched it exactly
-                    else {                              // fell short with nothing to offset
-                        below++;
-                        // Rank the shortfall by how far the volume fell — worst first.
-                        // A 'down' verdict means no axis rose, so volume is always < asked.
-                        const asked = entryVolume(plan);
-                        const ratio = asked ? entryVolume(e) / asked : 1;
-                        const cur = shortfalls.get(e.name) || { name: e.name, times: 0, worst: 1 };
-                        cur.times++;
-                        cur.worst = Math.min(cur.worst, ratio);
-                        shortfalls.set(e.name, cur);
-                    }
-                });
-            });
-
-            const total = above + on + below;
-            if (total === 0) return null;
-
-            return {
-                above, on, below, unknown, total,
-                abovePct: Math.round((above / total) * 100),
-                onPct: Math.round((on / total) * 100),
-                belowPct: Math.round((below / total) * 100),
-                // Repeatedly falling short is the signal worth surfacing
-                persistent: Array.from(shortfalls.values())
-                    .filter(x => x.times >= 2)
-                    .sort((a, b) => a.worst - b.worst)
-                    .slice(0, 4)
-            };
-        }
-
-        // ============ BLOCK PROGRESSION ============
-        // Sessions group by workoutId, so each imported programme is a block.
-        // The question this answers is the one raw PRs miss: does each new block
-        // start where the last one finished, or does the floor stay put?
-        function buildBlockProgress() {
-            const byBlock = new Map();
-
-            sessionLog.forEach(s => {
-                const key = s.workoutId || 'unassigned';
-                if (!byBlock.has(key)) byBlock.set(key, []);
-                byBlock.get(key).push(s);
-            });
-
-            const blocks = [];
-            byBlock.forEach((sessions, id) => {
-                if (id === 'unassigned') return;
-                sessions.sort((a, b) => new Date(a.date) - new Date(b.date));
-
-                // Total load moved, per session, as the block's shape
-                const volumes = sessions.map(sessionVolume);
-                const first = volumes[0], last = volumes[volumes.length - 1];
-
-                blocks.push({
-                    id,
-                    sessions: sessions.length,
-                    start: sessions[0].date,
-                    end: sessions[sessions.length - 1].date,
-                    openingVolume: first,
-                    closingVolume: last,
-                    withinGain: first ? Math.round(((last - first) / first) * 100) : 0,
-                    exercises: sessions[0].entries?.length || 0
-                });
-            });
-
-            blocks.sort((a, b) => new Date(a.start) - new Date(b.start));
-
-            // Did the next block pick up where the last one left off?
-            let carried = 0, compared = 0;
-            for (let i = 1; i < blocks.length; i++) {
-                const prevClose = blocks[i - 1].closingVolume;
-                const thisOpen = blocks[i].openingVolume;
-                if (!prevClose) continue;
-                compared++;
-                blocks[i].carryPct = Math.round(((thisOpen - prevClose) / prevClose) * 100);
-                if (thisOpen >= prevClose * 0.97) carried++;
-            }
-
-            return {
-                blocks: blocks.slice(-6),
-                totalBlocks: blocks.length,
-                carried, compared
-            };
-        }
-
-        let progressWindow = 60;   // days
-
-        function setProgressWindow(days) {
-            progressWindow = days;
-            triggerHaptic(8);
-            try { localStorage.setItem('fitpro-progress-window', String(days)); } catch (e) {}
-            renderProgress();
-        }
-
-        function windowLabel(days) {
-            if (days <= 30) return 'חודש';
-            if (days <= 90) return '3 חודשים';
-            if (days <= 365) return 'שנה';
-            return 'הכל';
-        }
-
-        // Estimated 1RM (Epley). One honest number that climbs whether you added
-        // weight OR reps — exactly the weight↔reps trade-off we kept wrestling with.
+        // Estimated 1RM (Epley). Used by the existing per-session workout/history trend when you added
+        // weight OR reps.
         function e1rm(weight, reps) {
             const w = Number(weight), r = Number(reps);
             if (!(w > 0) || !(r > 0)) return 0;
             return w * (1 + r / 30);
         }
 
-        // Overall strength index: each lift indexed to its own first reading in the
-        // window (=100), averaged per training day. Answers "am I getting stronger
-        // overall?" in a single line that cuts across every exercise.
-        function buildStrengthIndex(windowDays) {
-            const cutoff = Date.now() - windowDays * 86400000;
-            const { clusterOf } = computeExerciseClusters();
+        // ============ PROGRESS TAB (recorded workouts only) ============
+        let progressWindow = 90;
+        let progressView = null;
+        let progressData = null;
+        let progressFocus = null;
+        let progressScroll = 0;
 
-            const rows = [];
-            sessionLog.forEach(s => {
-                const t = new Date(s.date).getTime();
-                if (!Number.isFinite(t) || t < cutoff) return;
-                s.entries?.forEach(e => {
-                    const root = clusterOf[normalizeExerciseName((e.name || '').trim())];
-                    const v = entryTopE1rm(e);
-                    if (root && v) rows.push({ t, dayKey: dayKeyOf(s.date), root, v });
+        function setProgressWindow(days) {
+            if (![30, 90, 365].includes(days)) return;
+            progressWindow = days;
+            triggerHaptic(8);
+            try { localStorage.setItem('fitpro-progress-window', String(days)); } catch (_) {}
+            renderProgress();
+            document.querySelector('#pg-period [aria-pressed="true"]')?.focus({preventScroll:true});
+        }
+
+        function pgNum(x) { return x == null || x === '' || !Number.isFinite(Number(x)) ? null : Number(x); }
+        function pgDay(date, offset) {
+            const d = new Date(date);
+            d.setHours(0,0,0,0);
+            d.setDate(d.getDate() + offset);
+            return d;
+        }
+        const pgFullDate = new Intl.DateTimeFormat('he-IL', {day:'numeric', month:'long', year:'numeric'});
+        const pgShortDate = new Intl.DateTimeFormat('he-IL', {day:'numeric', month:'long'});
+        const pgDecimal = new Intl.NumberFormat('he-IL', {maximumFractionDigits:2});
+        const pgAvg = new Intl.NumberFormat('he-IL', {maximumFractionDigits:1});
+        const pgQty = n => `<bdi dir="ltr">${pgDecimal.format(n)}</bdi>`;
+        const pgRange = (first,last) => `מ־${pgShortDate.format(first)} עד ${pgFullDate.format(last)}`;
+        const pgShortStamp = d => `${d.getDate()}.${d.getMonth()+1}`;
+        // Do not fuzzy-match named variants. Use the same exact-normalized name
+        // (only spelling punctuation/whitespace), including tempo/equipment suffixes.
+        const pgKey = name => typeof name === 'string' ? normalizeExerciseName(name) : '';
+        // Fixed tags from the movement, not the equipment. An unrecognized name
+        // stays reviewable instead of being silently put in a catch-all muscle.
+        const PG_MUSCLES = [
+            ['chest','חזה', /לחיצת חזה|פרפר|\bbench\b|בנץ|פוש.?אפ|לחיצת ספסל|שכיבות סמיכה|פרפליי/i],
+            ['core','בטן וליבה', /^בטן\b|בטן|ליבה|פלאנק|קראנצ|פאלוף|pallof|דד באג/i],
+            ['hips','ירכיים וישבן', /היפ[\s־-]*(?:טראסט|רטאסט)|hip[\s-]*thrust|ירך|ירכיים|ישבן|עכוז|גלוט/i],
+            ['shoulders','כתפיים', /כתף|כתפיים|ארנולד|upright row/i],
+            ['arms','ידיים', /מרפק|ביצפס|בייספס|טריצפס|פטיש|בייספ|טרייספ/i],
+            ['legs','רגליים', /לחיצת רגל|סקווא?ט|סקווט|squat|לאנג|מכרע|דדליפט|דד ליפט|deadlift|כפיפת ברכ|פשיטת ברכ|תאומים|שוק|עליות מדרגה/i],
+            ['back','גב', /חתירה|מתח|משיכת פולי|משיכה בפולי|משיכה מלמעלה|משיכת גב|רחב[י ]|lat pulldown|טי[־ -]?בר|לחיצת גב/i]
+        ];
+        const PG_PRIMARY = /סקווא?ט|סקווט|squat|היפ[\s־-]*(?:טראסט|רטאסט)|hip[\s-]*thrust|לחיצת חזה|בנץ|לחיצת כתפיים|לחיצת רגל|חתירה|מתח|דדליפט|דד ליפט|deadlift/i;
+        const pgCardio = (name) => /^(אופניים|הליכון|אליפטיקל|ריצה|הליכה)(\s|$)/i.test(name.trim());
+        const pgTimed = (name) => pgCardio(name) || /פלאנק|פלאנק צד|plank|סינגל לג.*\d+\s*שניו/i.test(name);
+        const pgMuscle = (entry, name) => {
+            const explicit = entry?.muscleTag || entry?.muscleGroup;
+            if (PG_MUSCLES.some(([key]) => key === explicit)) return explicit;
+            return PG_MUSCLES.find(([, , re]) => re.test(name))?.[0] || null;
+        };
+        function pgSetList(entry, plan = false) {
+            const rows = entry[plan ? 'planSetLog' : 'setLog'];
+            if (Array.isArray(rows) && rows.length) {
+                const parsed = rows.map(s => ({weight: pgNum(s?.weight), reps: pgNum(s?.reps)}));
+                const valid = parsed.filter(s => s.weight >= 0 && s.weight !== null && s.reps > 0);
+                return plan && valid.length !== rows.length ? [] : valid;
+            }
+            const weight = pgNum(entry[plan ? 'planWeight' : 'weight']);
+            const reps = pgNum(entry[plan ? 'planReps' : 'reps']);
+            const sets = pgNum(entry[plan ? 'planSets' : 'sets']);
+            if (weight === null || weight < 0 || !(reps > 0) || !Number.isInteger(sets) || sets < 1 || sets > 100) return [];
+            return Array.from({length:sets}, () => ({weight,reps}));
+        }
+        function pgCompare(a,b) {
+            if (!a || !b) return null;
+            const w = Math.sign(Math.round((b.weight - a.weight) * 10000));
+            const r = Math.sign(Math.round((b.reps - a.reps) * 10000));
+            return {a,b,w,r,kind: w*r < 0 ? 'mixed' : w+r > 0 ? 'up' : w+r < 0 ? 'down' : 'same'};
+        }
+        function pgPlanStatus(entry) {
+            const plan = pgSetList(entry.raw, true);
+            if (!plan.length || !entry.sets.length || pgTimed(entry.name)) return 'unknown';
+            const comparisons = plan.map((p,i) => pgCompare(p,entry.sets[i]));
+            if (comparisons.every(c => c && c.w >= 0 && c.r >= 0)) return 'met';
+            if (comparisons.some(c => c && (c.w > 0 || c.r > 0 || c.kind === 'same'))) return 'partial';
+            return 'missed';
+        }
+        function pgBuildReport(days, now = new Date(), source = sessionLog, active = getActiveWorkout()) {
+            const end = pgDay(now,1), start = pgDay(end,-days), prevStart = pgDay(start,-days);
+            const sessions = [], seen = new Set(), byLift = new Map();
+            source.forEach((s,index) => {
+                if (!s?.date) return;
+                const date = new Date(s.date);
+                if (!Number.isFinite(+date) || date < prevStart || date >= end || date > now || s.completed === false || s.performed === false) return;
+                const id = s.id == null || s.id === '' ? `legacy:${index}` : `logged:${s.id}`;
+                if (seen.has(id)) return;
+                const entries = (Array.isArray(s.entries) ? s.entries : []).flatMap(raw => {
+                    const key = pgKey(raw?.name);
+                    if (!key || raw.performed === false || raw.completed === false || raw.planOnly === true) return [];
+                    const name = raw.name.trim(), sets = pgSetList(raw);
+                    return sets.length || pgTimed(name) ? [{raw, key, name, sets}] : [];
+                });
+                if (!entries.length) return;
+                seen.add(id);
+                sessions.push({id,date,entries});
+            });
+            sessions.sort((a,b) => a.date - b.date);
+            const current = sessions.filter(s => s.date >= start), prior = sessions.filter(s => s.date < start);
+            const status = {met:0, partial:0, missed:0, unknown:0};
+            const muscles = new Map(), unassigned = new Map(), shortfalls = new Map(), targets = new Map();
+            // Only a separately expressed weekly target qualifies. A target per
+            // workout cannot be multiplied by the user's observed frequency.
+            for (const [key] of PG_MUSCLES) {
+                const value = pgNum(active?.weeklyMuscleTargets?.[key]);
+                if (value > 0) targets.set(key,value);
+            }
+            sessions.forEach(s => {
+                const isCurrent = s.date >= start;
+                const bySession = new Map();
+                const entryStatuses = [];
+                s.entries.forEach(e => {
+                    if (!pgTimed(e.name)) {
+                        const agg = bySession.get(e.key) || {name:e.name,sets:[]};
+                        agg.sets.push(...e.sets);
+                        bySession.set(e.key,agg);
+                    }
+                    if (!isCurrent) return;
+                    if (!pgCardio(e.name) && !pgTimed(e.name)) {
+                        const ps = pgPlanStatus(e);
+                        entryStatuses.push(ps);
+                        if (ps === 'partial' || ps === 'missed') {
+                            const found = shortfalls.get(e.key) || {name:e.name,ids:new Set()};
+                            found.ids.add(s.id);
+                            shortfalls.set(e.key,found);
+                        }
+                    }
+                    if (pgCardio(e.name) || !e.sets.length) return;
+                    const muscle = pgMuscle(e.raw,e.name);
+                    if (muscle) muscles.set(muscle,(muscles.get(muscle)||0) + e.sets.length);
+                    else {
+                        const item = unassigned.get(e.key) || {name:e.name,sets:0};
+                        item.sets += e.sets.length;
+                        unassigned.set(e.key,item);
+                    }
+                });
+                if (isCurrent) {
+                    if (!entryStatuses.length || entryStatuses.includes('unknown')) status.unknown++;
+                    else if (entryStatuses.every(x => x === 'met')) status.met++;
+                    else if (entryStatuses.every(x => x === 'missed')) status.missed++;
+                    else status.partial++;
+                }
+                bySession.forEach((agg,key) => {
+                    const row = byLift.get(key) || {key,name:agg.name,current:[],prior:[]};
+                    const top = agg.sets.reduce((best,x) => !best || x.weight > best.weight || (x.weight === best.weight && x.reps > best.reps) ? x : best,null);
+                    if (top) row[isCurrent?'current':'prior'].push({...top,date:s.date,id:s.id,sets:agg.sets});
+                    row.name = agg.name;
+                    byLift.set(key,row);
                 });
             });
-            rows.sort((a, b) => a.t - b.t);
-
-            const baseline = new Map();
-            rows.forEach(x => { if (!baseline.has(x.root)) baseline.set(x.root, x.v); });
-
-            const byDay = new Map();
-            rows.forEach(x => {
-                const idx = x.v / baseline.get(x.root) * 100;
-                const b = byDay.get(x.dayKey) || { t: x.t, sum: 0, n: 0 };
-                b.sum += idx; b.n++; b.t = Math.min(b.t, x.t);
-                byDay.set(x.dayKey, b);
+            const activeKeys = [];
+            (active?.exercises || []).forEach(e => {
+                const key = pgKey(e.name);
+                if (!key || pgTimed(e.name) || activeKeys.includes(key)) return;
+                activeKeys.push(key);
+                if (!byLift.has(key)) byLift.set(key,{key,name:e.name,current:[],prior:[]});
             });
-
-            const points = Array.from(byDay.values())
-                .map(b => ({ t: b.t, value: b.sum / b.n }))
-                .sort((a, b) => a.t - b.t);
-
-            const changePct = points.length >= 2
-                ? Math.round(points[points.length - 1].value - points[0].value)
-                : 0;
-
-            return { points, exercises: baseline.size, changePct };
-        }
-
-        // The plain-language answer at the top of the tab
-        function strengthVerdict(si) {
-            if (si.exercises < 2 || si.points.length < 3)
-                return { key: 'early', icon: '🌱', title: 'עוד מוקדם לומר',
-                         sub: 'עוד כמה אימונים והמגמה תתחיל להצטייר' };
-            if (si.changePct >= 2)
-                return { key: 'up', icon: '💪', title: 'אתה מתחזק',
-                         sub: `הכוח המשוער שלך עלה ${si.changePct}% בתקופה` };
-            if (si.changePct <= -2)
-                return { key: 'down', icon: '📉', title: 'ירידה קלה בכוח',
-                         sub: `הכוח המשוער ירד ${Math.abs(si.changePct)}% — אולי זמן לשבוע קל` };
-            return { key: 'flat', icon: '➖', title: 'אתה בפלאטו',
-                     sub: 'הכוח יציב בתקופה — שינוי בתוכנית יכול להזיז אותו' };
-        }
-
-        // Per-lift movement over the window, by e1RM (top set when per-set):
-        // what's climbing, flat, or down
-        function buildLiftMovers(windowDays) {
-            const cutoff = Date.now() - windowDays * 86400000;
-            const out = [];
-            allReadings().forEach(({ display, points }) => {
-                const win = points.filter(p => p.t >= cutoff).sort((a, b) => a.t - b.t);
-                const series = win.map(p => entryTopE1rm(p)).filter(v => v > 0);
-                if (series.length < 2) return;
-                const first = series[0], last = series[series.length - 1];
-                const pct = Math.round((last - first) / first * 100);
-                const dir = pct > 2 ? 'up' : pct < -2 ? 'down' : 'flat';
-                out.push({ display, series, pct, dir });
+            let compared = 0, improved = 0;
+            const all = [...byLift.values()].filter(l => l.current.length || activeKeys.includes(l.key));
+            all.forEach(lift => {
+                const last = lift.current.at(-1);
+                const previous = lift.current.at(-2);
+                lift.latestChange = pgCompare(previous,last);
+                // Compare the ends of the current weight block when that load has
+                // been repeated. Repeating the same reps late in the block does
+                // not hide an earlier gain, and no best day is cherry-picked.
+                let anchor = lift.current.length-1;
+                while (anchor>0 && lift.current[anchor-1].weight === last.weight) anchor--;
+                lift.change = pgCompare(anchor < lift.current.length-1 ? lift.current[anchor] : previous,last);
+                lift.periodChange = pgCompare(lift.prior.at(-1),last);
+                lift.primary = PG_PRIMARY.test(lift.name);
+                lift.active = activeKeys.includes(lift.key);
+                if (lift.periodChange) {
+                    compared++;
+                    if (lift.periodChange.kind === 'up') improved++;
+                }
             });
-            const rank = { up: 0, flat: 1, down: 2 };
-            out.sort((a, b) => rank[a.dir] - rank[b.dir] || Math.abs(b.pct) - Math.abs(a.pct));
-            return out;
+            const pins = all.filter(lift=> lift.active).sort((a,b)=>Number(b.primary)-Number(a.primary) || Number(!!b.change)-Number(!!a.change) || activeKeys.indexOf(a.key)-activeKeys.indexOf(b.key)).slice(0,3);
+            const remainder = all.filter(lift=>!pins.includes(lift)).sort((a,b)=>Number(b.active)-Number(a.active) || (b.current.at(-1)?.date||0)-(a.current.at(-1)?.date||0) || a.name.localeCompare(b.name,'he'));
+            const candidate = [...pins,...remainder].find(l => {
+                const p = pgCompare(l.current.at(-3),l.current.at(-2));
+                return l.latestChange?.kind === 'mixed' && p?.kind === 'mixed' && p.w === l.latestChange.w && p.r === l.latestChange.r;
+            });
+            const shortfall = [...shortfalls.values()].filter(x=>x.ids.size>=2).sort((a,b)=>b.ids.size-a.ids.size)[0];
+            const chunk = days === 30 ? 10 : days === 90 ? 30 : 91;
+            const buckets = [];
+            const count = days === 365 ? 4 : 3;
+            for (let i=0; i<count; i++) {
+                const from = pgDay(start,chunk*i), to = i === count-1 ? end : pgDay(start,chunk*(i+1));
+                buckets.push({from,to,n:current.filter(s=>s.date >= from && s.date < to).length});
+            }
+            return {days,start,end,prevStart,current,prior,compared,improved,pins,remainder,byLift,muscles,targets,unassigned,status,buckets,candidate,shortfall};
         }
 
-        // A full-width area line for the strength index. preserveAspectRatio=none
-        // stretches it to the card; a non-scaling stroke keeps the line crisp.
-        function strengthChartSVG(points) {
-            if (!points || points.length < 2)
-                return '<div class="pg-chart-empty">עוד אין מספיק נתונים לגרף</div>';
-            const W = 340, H = 140, pad = 10;
-            const vals = points.map(p => p.value);
-            const max = Math.max(...vals), min = Math.min(...vals), rng = (max - min) || 1;
-            const top = max + rng * 0.25, bot = min - rng * 0.25, span = (top - bot) || 1;
-            const x = i => pad + i * (W - 2 * pad) / (points.length - 1);
-            const y = v => H - pad - ((v - bot) / span) * (H - 2 * pad);
-            const c = points.map((p, i) => [x(i), y(p.value)]);
-            const line = 'M ' + c.map(([a, b]) => `${a.toFixed(1)},${b.toFixed(1)}`).join(' L ');
-            const area = `M ${c[0][0].toFixed(1)},${(H - pad).toFixed(1)} L `
-                       + c.map(([a, b]) => `${a.toFixed(1)},${b.toFixed(1)}`).join(' L ')
-                       + ` L ${c[c.length - 1][0].toFixed(1)},${(H - pad).toFixed(1)} Z`;
-            return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" preserveAspectRatio="none" style="display:block; overflow:visible;">
-                <defs><linearGradient id="pgOvGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" style="stop-color:var(--accent);stop-opacity:0.28"/>
-                    <stop offset="100%" style="stop-color:var(--accent);stop-opacity:0"/>
-                </linearGradient></defs>
-                <path d="${area}" fill="url(#pgOvGrad)"/>
-                <path d="${line}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
-            </svg>`;
+        function pgIcon(name) {
+            if (name === 'up') return svgIcon('trendingUp',17);
+            if (name === 'chat') return svgIcon('message',17);
+            if (name === 'plan') return svgIcon('note',17);
+            const paths = {left:'M15 5l-7 7 7 7',right:'M9 5l7 7-7 7',down:'M5 9l7 7 7-7',bars:'M4 5v15h16M8 16v-4m5 4V8m5 8V5'};
+            return `<svg class="pgn-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[name]}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
         }
-
-        function moverSparkSVG(series, color) {
-            const w = 58, h = 24, pad = 3;
-            const max = Math.max(...series), min = Math.min(...series), rng = (max - min) || 1;
-            const x = i => pad + i * (w - 2 * pad) / (series.length - 1);
-            const y = v => h - pad - ((v - min) / rng) * (h - 2 * pad);
-            const d = series.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
-            return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true" style="display:block;"><polyline points="${d}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+        const pgArrow = (name='down') => `<span class="pgn-caret">${pgIcon(name)}</span>`;
+        const pgTile = name => `<span class="pgn-tile">${pgIcon(name)}</span>`;
+        const pgSection = (name,info='') => `<div class="pgn-section-title"><h2>${name}</h2>${info?`<span>${info}</span>`:''}</div>`;
+        const pgBdi = txt => `<bdi>${esc(txt)}</bdi>`;
+        const pgWorkoutCount = n => n === 1 ? 'אימון אחד' : `${pgQty(n)} אימונים`;
+        const pgReps = x => x === 1 ? 'חזרה אחת' : `${pgQty(x)} חזרות`;
+        function pgChangeText(c) {
+            if (!c) return 'עוד אין שני אימונים להשוואה';
+            const {a,b,w,r} = c;
+            if (!w && !r) return `אותו משקל ואותו מספר חזרות`;
+            if (!w) return `מ־${pgQty(a.reps)} ל־${pgQty(b.reps)} חזרות באותו משקל`;
+            if (!r) return `מ־${pgQty(a.weight)} ל־${pgQty(b.weight)} ק״ג, עם ${pgReps(b.reps)}`;
+            return `<bdi>${pgDecimal.format(a.weight)} ק״ג / ${pgDecimal.format(a.reps)} חז׳</bdi> אל <bdi>${pgDecimal.format(b.weight)} ק״ג / ${pgDecimal.format(b.reps)} חז׳</bdi>`;
         }
-
+        function pgSpark(lift) {
+            const c = lift.change;
+            if (!c) return '';
+            // Never join strength estimates across different exercises, and never
+            // read more reps at a different load as a reps-only trend.
+            const field = c.w ? 'weight' : 'reps';
+            const recent = lift.current.slice(-7);
+            const comparable = recent.every(p => p[c.w ? 'reps' : 'weight'] === recent.at(-1)[c.w ? 'reps' : 'weight']);
+            const list = (comparable ? recent : [c.a,c.b]).map(p=>p[field]);
+            const min = Math.min(...list), span = Math.max(...list)-min;
+            const coords = list.map((n,i)=>[4+i*49/(list.length-1),span?19-(n-min)*13/span:13]);
+            const end = coords.at(-1);
+            const tone = c.kind === 'up' ? 'positive' : '';
+            return `<svg class="pgn-spark ${tone}" width="55" height="25" viewBox="0 0 58 25" aria-hidden="true"><path d="M4 22h49" class="pgn-grid"/><polyline points="${coords.map(x=>x.join(',')).join(' ')}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"${!comparable?' stroke-dasharray="3 3"':''}/><circle cx="${end[0]}" cy="${end[1]}" r="2.4" fill="currentColor"/></svg>`;
+        }
+        function pgLift(lift) {
+            return `<button type="button" class="pgn-lift" data-pg-lift="${esc(lift.key)}"><span class="pgn-fill"><strong>${pgBdi(lift.name)}</strong><span class="pgn-meta">${lift.current.length ? pgChangeText(lift.change) : 'אין אימון מתועד לתרגיל בתקופה'}</span></span>${pgSpark(lift)}${pgArrow('left')}</button>`;
+        }
+        function pgWorkoutGraph(r) {
+            const max = Math.max(2, Math.ceil(Math.max(...r.buckets.map(b=>b.n))/2)*2);
+            const step = 280/r.buckets.length;
+            const bars = r.buckets.map((b,i)=>{
+                const x=29+step*(i+.5), height=69*b.n/max, w=Math.min(44,step*.58);
+                return `<rect class="pgn-bar${i===r.buckets.length-1?' is-last':''}" x="${x-w/2}" y="${92-height}" width="${w}" height="${height}" rx="4"/><text class="pgn-chart-value" x="${x}" y="${87-height}">${b.n}</text><text class="pgn-axis" x="${x}" y="112">${pgShortStamp(b.from)}–${pgShortStamp(pgDay(b.to,-1))}</text>`;
+            }).join('');
+            const accessible = r.buckets.map(b=>`${pgShortDate.format(b.from)} עד ${pgShortDate.format(pgDay(b.to,-1))}: ${b.n} אימונים`).join('; ');
+            return `<svg class="pgn-chart" viewBox="0 0 325 120" role="img" aria-label="${esc(accessible)}" direction="ltr" text-anchor="middle"><path class="pgn-grid" d="M29 92h280M29 57.5h280M29 23h280"/><g class="pgn-axis" text-anchor="end"><text x="22" y="95">0</text><text x="22" y="61">${max/2}</text><text x="22" y="26">${max}</text></g>${bars}</svg>`;
+        }
+        function pgSummary(r, isOpen) {
+            const matched = r.compared>0;
+            const change = r.current.length-r.prior.length;
+            const changeLabel=change>0?`${pgWorkoutCount(change)} יותר`:change<0?`${pgWorkoutCount(-change)} פחות`:'אותה כמות אימונים';
+            const detail = r.current.length || r.prior.length ? pgWorkoutGraph(r) : '<p class="pgn-note pgn-my">אין אימונים מתועדים להצגה.</p>';
+            return `<details class="pgn-panel pgn-summary" id="pg-trend"${isOpen?' open':''}>
+                <summary class="pgn-sum">${pgTile('up')}<span class="pgn-fill"><strong><span>${pgWorkoutCount(r.current.length)}</span><span class="pgn-dot" aria-hidden="true">·</span><span class="pgn-green">${matched ? (r.improved===1 ? 'תרגיל אחד השתפר' : `${pgQty(r.improved)} תרגילים השתפרו`) : 'אין עדיין השוואה'}</span></strong><span class="pgn-meta">פתיחת מגמה והשוואה</span></span>${pgArrow()}</summary>
+                <div class="pgn-content"><h3>אימונים שהושלמו</h3><p class="pgn-note">${r.days===365?'מספר אימונים בכל מקטע של התקופה':`מספר אימונים בכל מקטע של ${pgQty(r.days/3)} יום`}</p>${detail}
+                <p class="pgn-method">בתקופה הקודמת (${pgShortDate.format(r.prevStart)} עד ${pgFullDate.format(pgDay(r.start,-1))}): ${pgWorkoutCount(r.prior.length)}.</p>
+                <div class="pgn-stats"><div><strong class="pgn-green">${matched?`${pgQty(r.improved)} מתוך ${pgQty(r.compared)}`:'אין מספיק נתונים'}</strong><small>${matched?'תרגילים שהשתפרו מבין אלה שהושוו':'טרם תועד אותו תרגיל בשתי התקופות'}</small></div><div><strong>${r.current.length||r.prior.length?changeLabel:'אין אימונים להשוואה'}</strong><small>לעומת ${pgQty(r.days)} הימים הקודמים</small></div></div>
+                <p class="pgn-note pgn-my">לכל תרגיל משווים את הסט הכבד ביותר באימון האחרון בכל תקופה. שיפור נספר כשעלה המשקל בלי שירדו החזרות, או כשעלו החזרות בלי שירד המשקל.</p></div></details>`;
+        }
+        function pgCoachPrompt(r) {
+            const name = r.candidate?.name || r.shortfall?.name;
+            if (!name) return '';
+            const direction = r.candidate?.latestChange;
+            const question = direction ? `בתרגיל ${pgBdi(name)}, ${direction.w>0?'המשקל עלה והחזרות ירדו':'החזרות עלו והמשקל ירד'} יותר מפעם אחת. על מה לשים דגש בסט הבא?` : `בתרגיל ${pgBdi(name)} לא עמדת בכל יעדי התוכנית ביותר מאימון אחד. מה כדאי לשנות?`;
+            return `<aside class="pgn-prompt">${pgIcon('chat')}<div><strong>שאלה למאמן</strong><p>${question}</p></div></aside>`;
+        }
+        function pgInfoRow(icon, heading, copy, svg) {
+            return `${pgTile(icon)}<span class="pgn-fill"><strong>${heading}</strong><span class="pgn-meta">${copy}</span></span>${pgArrow(svg)}`;
+        }
+        const pgAdherenceText = r => {
+            const total = r.status.met+r.status.partial+r.status.missed;
+            if (!total) return 'אין אימונים עם יעד מתועד להשוואה';
+            return `${pgQty(r.status.met)} מ־${pgQty(total)} אימונים עמדו ביעד`;
+        };
+        const pgMuscleText = r => r.targets.size ? 'סטים שבוצעו מול יעד המאמן, כשקיים' : 'ממוצע סטים שבוצעו בשבוע';
         function renderProgress() {
             const zone = document.getElementById('progress-body');
             if (!zone) return;
-
-            const r = buildProgressReport(progressWindow);
-            if (!r) {
-                zone.innerHTML = `<div class="empty-state">
-                    <div class="empty-state-icon">🌱</div>
-                    <div class="empty-state-title">עוד אין מספיק נתונים</div>
-                    <div class="empty-state-subtitle">סיים כמה אימונים והתמונה תתחיל להצטייר</div>
-                </div>`;
-                return;
+            const opened = id => document.getElementById(id)?.open;
+            const trend = opened('pg-trend'), all = opened('pg-all');
+            const r = progressData = pgBuildReport(progressWindow);
+            const remaining = r.remainder.length > 0;
+            zone.innerHTML = `<p class="pgn-intro">מה השתפר ומה שווה לבדוק עם המאמן</p>
+            <div class="pgn-period" id="pg-period" role="group" aria-label="תקופת ההתקדמות">${[30,90,365].map(days=>`<button type="button" aria-pressed="${days === r.days}" data-pg-window="${days}">${days === 365?'שנה':`${pgQty(days)} יום`}</button>`).join('')}</div>
+            <p class="pgn-date">${pgRange(r.start,pgDay(r.end,-1))}</p>
+            ${pgSummary(r,trend)}
+            ${pgSection('תרגילים מרכזיים',r.pins.length?'מהתוכנית':'')}
+            <section class="pgn-panel pgn-lifts">${r.pins.length?r.pins.map(pgLift).join(''):'<p class="pgn-content pgn-note">כאן יופיעו תרגילים מרכזיים מהתוכנית.</p>'}
+            ${remaining || r.pins.length ? `<details class="pgn-all" id="pg-all"${all?' open':''}><summary>כל התרגילים ${pgArrow()}</summary><div>${r.remainder.length?r.remainder.map(pgLift).join(''):'<p class="pgn-content pgn-note">אין תרגילים נוספים בתקופה.</p>'}</div></details>`:''}</section>
+            ${pgCoachPrompt(r)}
+            ${pgSection('עוד על התקופה')}
+            <section class="pgn-panel"><button class="pgn-info" type="button" data-pg-page="plan">${pgInfoRow('plan','מול התוכנית',pgAdherenceText(r),'left')}</button><button class="pgn-info" type="button" data-pg-page="muscles">${pgInfoRow('bars','סטים לפי שריר',pgMuscleText(r),'left')}</button></section>`;
+            zone.onclick = e => {
+                const button = e.target.closest('button');
+                if (!button) return;
+                if (button.dataset.pgWindow) setProgressWindow(+button.dataset.pgWindow);
+                if (button.dataset.pgPage || button.dataset.pgLift) pgOpenDetail(button.dataset.pgPage || 'exercise', button.dataset.pgLift,button);
+            };
+            if (progressView) pgRenderDetail();
+        }
+        function pgMuscles(r) {
+            const rows = PG_MUSCLES.map(([key,label])=>({key,label,sets:r.muscles.get(key)||0,target:r.targets.get(key)})).filter(m=>m.sets||m.target).sort((a,b)=>b.sets-a.sets);
+            const totalUnassigned=[...r.unassigned.values()].reduce((n,x)=>n+x.sets,0);
+            return `<div class="pgn-content">${rows.length ? rows.map(m=>{
+                const perWeek=m.sets*7/r.days;
+                const value = `<bdi>${pgAvg.format(perWeek)}</bdi>`;
+                const aria = `${m.label}: ${pgAvg.format(perWeek)} מתוך ${m.target} סטים בממוצע לשבוע`;
+                return `<div class="pgn-muscle"><div><strong>${m.label}</strong><span>${value}${m.target?` מתוך ${pgQty(m.target)}`:''} סטים</span></div>${m.target?`<div class="pgn-track" role="img" aria-label="${esc(aria)}"><i style="width:${Math.min(100,perWeek*100/m.target).toFixed(1)}%"></i></div>`:r.targets.size?'<p class="pgn-note">לא הוגדר יעד</p>':''}</div>`;
+            }).join('') : '<p class="pgn-note">אין סטים משויכים בתקופה הזאת.</p>'}
+            ${totalUnassigned?`<details class="pgn-no-tag"><summary><span>${pgQty(totalUnassigned)} סטים ללא שיוך בתקופה</span>${pgArrow()}</summary><ul>${[...r.unassigned.values()].sort((a,b)=>b.sets-a.sets).map(x=>`<li><span>${pgBdi(x.name)}</span><span>${pgQty(x.sets)}</span></li>`).join('')}</ul></details>`:''}
+            <p class="pgn-note pgn-my">${r.targets.size?'בלי יעד שבועי של המאמן מוצג רק ממוצע הסטים שבוצעו.':'לא הוגדרו יעדים שבועיים לפי שריר. מוצגים רק סטים שבוצעו.'}</p></div>`;
+        }
+        function pgPlan(r) {
+            const labels={met:'עמדו ביעד',partial:'עמדו בחלק מהיעד',missed:'לא עמדו ביעד',unknown:'ללא יעד מתועד מלא'};
+            return `<div class="pgn-content">${Object.entries(labels).map(([key,label])=>`<div class="pgn-result"><span>${label}</span><strong>${pgQty(r.status[key])}</strong></div>`).join('')}
+                <p class="pgn-method">לפי התרגילים שנרשמו בכל אימון. משקל גבוה יותר עם פחות חזרות מהיעד נחשב עמידה חלקית.</p></div>`;
+        }
+        function pgExerciseGraph(c) {
+            if (!c) return '';
+            const metric = !c.w ? 'reps' : !c.r ? 'weight' : null;
+            if (!metric) return '';
+            const a=c.a[metric], b=c.b[metric];
+            const max=Math.max(3,Math.ceil(Math.max(a,b)*1.07/3)*3), y=v=>123-v*108/max;
+            const axis=[0,1,2,3].map(i=>{const v=max*i/3, yy=y(v);return `<path class="pgn-grid" d="M28 ${yy}h284"/><text class="pgn-axis" x="21" y="${yy+3}" text-anchor="end">${pgAvg.format(v)}</text>`;}).join('');
+            const name=metric==='reps'?'חזרות באותו משקל':'משקל באותו מספר חזרות (ק״ג)';
+            const stroke=c.kind==='up'?'var(--nav-ink)':'var(--ink-soft)';
+            return `<section class="pgn-panel pgn-content"><h3>${name}</h3><p class="pgn-note">שני אימונים מהיומן</p><svg class="pgn-chart" viewBox="0 0 325 151" role="img" aria-label="${esc(`${name}: ${a} ואז ${b}`)}" direction="ltr" text-anchor="middle">${axis}<path d="M58 ${y(a)}L275 ${y(b)}" fill="none" stroke="${stroke}" stroke-width="2.2" stroke-dasharray="4 4"/><g fill="${stroke}"><circle cx="58" cy="${y(a)}" r="4.5"/><circle cx="275" cy="${y(b)}" r="4.5"/></g><g class="pgn-chart-value"><text x="58" y="${y(a)-9}">${pgDecimal.format(a)}</text><text x="275" y="${y(b)-9}">${pgDecimal.format(b)}</text></g><g class="pgn-axis"><text x="58" y="143">${pgShortStamp(c.a.date)}</text><text x="275" y="143">${pgShortStamp(c.b.date)}</text></g></svg></section>`;
+        }
+        function pgLogRow(log) {
+            const differing = log.sets.some(s=>s.weight!==log.weight || s.reps!==log.reps);
+            const list = differing ? `<span class="pgn-meta pgn-set-breakdown">${log.sets.map(s=>`<bdi dir="ltr">${pgDecimal.format(s.weight)}×${pgDecimal.format(s.reps)}</bdi>`).join(' · ')}</span>`:'';
+            return `<div class="pgn-log"><div class="pgn-fill"><strong>${pgShortDate.format(log.date)}</strong><p class="pgn-note">${pgQty(log.weight)} ק״ג · ${pgQty(log.sets.length)} סטים${differing?' · סט מוביל':''}</p>${list}</div><strong>${pgReps(log.reps)}</strong></div>`;
+        }
+        function pgRenderDetail() {
+            const box = document.getElementById('analytics-detail');
+            const main = document.getElementById('progress-main');
+            const r = progressData, detail = progressView;
+            const content = document.getElementById('pg-detail-content');
+            if (!r || !detail || !box || !content) return;
+            const title = document.getElementById('detail-title');
+            if (detail.page === 'exercise') {
+                const lift = r.byLift.get(detail.key);
+                if (!lift) { closeExerciseDetail(false); return; }
+                title.textContent = lift.name;
+                const c = lift.change;
+                const logs = [...lift.current].reverse();
+                const compareLogs = c ? [c.b,c.a] : logs.slice(0,1);
+                const comparison = c ? `<div class="pgn-panel pgn-lift-hero"><strong>${pgChangeText(c)}</strong><p>${!c.w ? (c.b.weight ? `אותו תרגיל, באותו משקל של ${pgQty(c.b.weight)} ק״ג` : 'אותו תרגיל, ללא תוספת משקל') : 'אותו תרגיל, לפי הסט הכבד ביותר בכל אימון'}</p></div>${pgExerciseGraph(c)}` : '<p class="pgn-empty">עוד אין שני אימונים להשוואה בתקופה הזאת.</p>';
+                content.innerHTML = `<p class="pgn-intro">השוואת אימונים שבוצעו ותועדו ביומן</p>${comparison}${logs.length ? `${pgSection(c?'האימונים בהשוואה':'האימון האחרון',pgWorkoutCount(compareLogs.length))}<section class="pgn-panel">${compareLogs.map(pgLogRow).join('')}</section>`:''}${logs.length>compareLogs.length ? `<details class="pgn-panel pgn-history"><summary class="pgn-sum"><span class="pgn-fill"><strong>כל האימונים לתרגיל</strong><span class="pgn-meta">${pgWorkoutCount(logs.length)} בתקופה שנבחרה</span></span>${pgArrow()}</summary><div>${logs.map(pgLogRow).join('')}</div></details>` : logs.length ? `<p class="pgn-note pgn-my">תועדו לתרגיל בתקופה: ${pgWorkoutCount(logs.length)}.</p>`:''}<p class="pgn-disclaimer">כל אימון נספר פעם אחת, גם אם נרשמו בו כמה סטים. תרגילים שמופיעים רק בתוכנית לא נספרים.</p>`;
+            } else {
+                title.textContent = 'פרטי התקופה';
+                const planOpen=content.querySelector('#pg-plan-section')?.open;
+                const musclesOpen=content.querySelector('#pg-muscle-section')?.open;
+                content.innerHTML = `<p class="pgn-intro">אימונים וסטים שבוצעו, ביחס ליעדים שהמאמן הגדיר</p><p class="pgn-date">${pgRange(r.start,pgDay(r.end,-1))}</p>
+                    <details class="pgn-panel pgn-detail-section" id="pg-plan-section"${planOpen ?? (detail.page==='plan')?' open':''}><summary class="pgn-info">${pgInfoRow('plan','מול התוכנית',pgAdherenceText(r),'down')}</summary>${pgPlan(r)}</details>
+                    <details class="pgn-panel pgn-detail-section" id="pg-muscle-section"${musclesOpen ?? (detail.page==='muscles')?' open':''}><summary class="pgn-info">${pgInfoRow('bars','סטים לפי שריר','ממוצע סטים בשבוע לאורך התקופה','down')}</summary>${pgMuscles(r)}</details>`;
             }
-
-            // Window picker stays — it scopes every section below
-            let html = `
-                <div class="pg-window">
-                    ${[30, 90, 365].map(d => `
-                        <button class="pg-window-opt ${progressWindow === d ? 'on' : ''}"
-                                onclick="setProgressWindow(${d})"
-                                aria-label="הצג נתונים של ${windowLabel(d)}">${windowLabel(d)}</button>`).join('')}
-                </div>`;
-
-            // --- 1. The verdict: one plain answer, not a wall of modules ---
-            const si = buildStrengthIndex(progressWindow);
-            const v = strengthVerdict(si);
-            html += `
-                <div class="pg-verdict ${v.key}">
-                    <div class="pg-verdict-icon">${v.icon}</div>
-                    <div>
-                        <div class="pg-verdict-title">${v.title}</div>
-                        <div class="pg-verdict-sub">${v.sub}</div>
-                    </div>
-                </div>`;
-
-            // --- 2. A strength line that actually moves, on the tab itself ---
-            if (si.points.length >= 2) {
-                html += `<div class="pg-chart-card">
-                    <div class="pg-label">הכוח שלך לאורך זמן</div>
-                    <div class="pg-note" style="margin-bottom:var(--s3);">מדד כוח משוקלל (e1RM) לכל התרגילים</div>
-                    ${strengthChartSVG(si.points)}
-                </div>`;
-            }
-
-            // --- 3. Moving vs stuck — gains and stalls in one legible list ---
-            const movers = buildLiftMovers(progressWindow);
-            if (movers.length) {
-                const color = { up: 'var(--done)', down: 'var(--alert)', flat: 'var(--ink-faint)' };
-                const word = { up: 'עולה', down: 'ירד', flat: 'תקוע' };
-                const tagText = m => m.dir === 'up' ? `עולה +${m.pct}%`
-                                   : m.dir === 'down' ? `ירד ${Math.abs(m.pct)}%`
-                                   : 'תקוע';
-                const show = movers.slice(0, 8);
-                const rest = movers.length - show.length;
-                const row = m => `
-                    <button class="pg-mover" onclick="openExerciseDetail(rootOf('${escAttr(m.display)}'))">
-                        <span class="pg-mover-name">${esc(m.display)}</span>
-                        <span class="pg-mover-spark">${moverSparkSVG(m.series, color[m.dir])}</span>
-                        <span class="pg-mover-tag ${m.dir}">${tagText(m)}</span>
-                    </button>`;
-                html += `<div class="pg-section">
-                    <div class="pg-label">מה זז ומה תקוע</div>
-                    ${show.map(row).join('')}
-                    ${rest > 0 ? `<button class="pg-more" onclick="this.closest('.pg-section').classList.add('open'); this.remove();">עוד ${rest} תרגילים</button>
-                    <div class="pg-hidden">${movers.slice(8).map(row).join('')}</div>` : ''}
-                </div>`;
-            }
-
-            // --- 4. Following the programme — one plain sentence + the split ---
-            const ad = r.adherence;
-            if (ad) {
-                const kept = ad.abovePct + ad.onPct;
-                html += `<div class="pg-section">
-                    <div class="pg-label">מול התוכנית של המאמן</div>
-                    <div class="pg-oneline">עשית את מה שנרשם (או יותר) ב־<b>${kept}%</b> מהתרגילים</div>
-                    <div class="pg-bar-split">
-                        ${ad.above ? `<span class="seg above" style="flex:${ad.above}"></span>` : ''}
-                        ${ad.on    ? `<span class="seg on"    style="flex:${ad.on}"></span>` : ''}
-                        ${ad.below ? `<span class="seg below" style="flex:${ad.below}"></span>` : ''}
-                    </div>
-                    <div class="pg-legend">
-                        <span><i class="dot above"></i>מעל ${ad.abovePct}%</span>
-                        <span><i class="dot on"></i>בדיוק ${ad.onPct}%</span>
-                        <span><i class="dot below"></i>מתחת ${ad.belowPct}%</span>
-                    </div>
-                    ${ad.persistent.length ? `
-                        <div class="pg-note" style="margin-top:var(--s3);">
-                            נשארת מתחת ליעד יותר מפעם אחת ב: <b>${ad.persistent.map(x => esc(x.name)).join(' · ')}</b>
-                        </div>` : ''}
-                </div>`;
-            }
-
-            // --- 5. Consistency & volume, in plain numbers ---
-            const activeWeeks = r.weeks.filter(w => w.count > 0).length;
-            const perWeek = r.weeks.length ? (r.weeks.reduce((n, w) => n + w.count, 0) / r.weeks.length) : 0;
-            const winCut = Date.now() - progressWindow * 86400000;
-            const winVol = sessionLog.reduce((n, s) =>
-                n + (new Date(s.date).getTime() >= winCut ? sessionVolume(s) : 0), 0);
-            const fmtVol = winVol >= 1000 ? (winVol / 1000).toFixed(winVol >= 10000 ? 0 : 1) + 'k' : Math.round(winVol);
-            html += `<div class="pg-metrics">
-                <div class="pg-metric">
-                    <div class="pg-metric-label">אימונים לשבוע</div>
-                    <div class="pg-metric-num">${perWeek.toFixed(1)}</div>
-                    <div class="pg-metric-sub">${activeWeeks} מתוך 8 שבועות פעילים</div>
-                </div>
-                <div class="pg-metric">
-                    <div class="pg-metric-label">נפח בתקופה</div>
-                    <div class="pg-metric-num">${fmtVol}</div>
-                    <div class="pg-metric-sub">ק"ג שהורמו</div>
-                </div>
-            </div>`;
-
-            // --- 6. Muscle coverage — real set counts + a plain verdict ---
-            if (r.balance.length) {
-                const cov = r.balance;
-                const avg = cov.reduce((n, g) => n + g.sets, 0) / cov.length;
-                const verdictOf = sets => {
-                    const ratio = avg ? sets / avg : 1;
-                    if (ratio >= 1.4) return { t: 'עודף', c: 'over' };
-                    if (ratio <= 0.6) return { t: 'חסר', c: 'under' };
-                    return { t: 'מאוזן', c: 'ok' };
-                };
-                html += `<div class="pg-section">
-                    <div class="pg-label">כיסוי שרירים</div>
-                    <div class="pg-note" style="margin-bottom:var(--s3);">סטים לכל קבוצה ב${windowLabel(progressWindow) === 'הכל' ? 'תקופה' : '־' + windowLabel(progressWindow)}</div>
-                    ${cov.map(g => {
-                        const vd = verdictOf(g.sets);
-                        return `<div class="pg-cover">
-                            <div class="pg-cover-head">
-                                <span class="pg-cover-name">${g.emoji} ${g.label} <span class="pg-cover-sets">· ${g.sets} סטים</span></span>
-                                <span class="pg-cover-verdict ${vd.c}">${vd.t}</span>
-                            </div>
-                            <div class="pg-cover-track"><div class="pg-cover-fill ${vd.c}" style="width:${g.share}%"></div></div>
-                        </div>`;
-                    }).join('')}
-                </div>`;
-            }
-
-            zone.innerHTML = html;
+            main.hidden = true;
+            box.hidden = false;
+        }
+        function pgOpenDetail(page,key,button) {
+            const scroller = document.querySelector('.content-area');
+            progressScroll = scroller?.scrollTop || 0;
+            progressFocus = button;
+            progressView = {page,key};
+            document.getElementById('pg-detail-content').innerHTML = '';
+            triggerHaptic(8);
+            pgRenderDetail();
+            document.getElementById('detail-title').focus({preventScroll:true});
+            if (scroller) scroller.scrollTop = 0;
+        }
+        function closeExerciseDetail(restore = true) {
+            const box = document.getElementById('analytics-detail'), main = document.getElementById('progress-main');
+            if (!box || !main) return;
+            const wasOpen = !!progressView;
+            progressView = null;
+            box.hidden = true;
+            main.hidden = false;
+            if (!restore || !wasOpen) return;
+            triggerHaptic(8);
+            const scroller = document.querySelector('.content-area');
+            if (scroller) scroller.scrollTop = progressScroll;
+            (progressFocus?.isConnected ? progressFocus : main.querySelector('#pg-period [aria-pressed="true"]'))?.focus({preventScroll:true});
         }
 
         function renderStageChrome(slides) {
@@ -6545,7 +6374,6 @@
         function invalidateIndexes() {
             indexesStale = true;
             clusterCache = null;
-            readingsCache = null;
         }
 
         function ensureIndexes() {
@@ -8194,318 +8022,6 @@
             return { clusterOf, exerciseMap };
         }
 
-
-        // ============ MUSCLE GROUP CATEGORIZATION ============
-        const MUSCLE_GROUPS = {
-            chest:     { label: 'חזה',        emoji: '🏋️', keywords: ['חזה', 'פרפר', 'דיפס', 'לחיצת חזה', 'פוש אפ', 'פרפליי'] },
-            back:      { label: 'גב',         emoji: '🔙', keywords: ['גב', 'משיכה', 'חתירה', 'פולי', 'מתח', 'טי בר', 'טי-בר', 'רחבים'] },
-            legs:      { label: 'רגליים',      emoji: '🦵', keywords: ['רגל', 'רגליים', 'סקוואט', 'ירך', 'שוק', 'לאנג', 'דדליפט', 'דד ליפט', 'כפיפת ברך', 'פשיטת ברך', 'ישבן', 'עכוז'] },
-            shoulders: { label: 'כתפיים',      emoji: '🤸', keywords: ['כתף', 'כתפיים', 'הרחקה', 'ארנולד', 'לחיצת כתפיים'] },
-            arms:      { label: 'ידיים',       emoji: '💪', keywords: ['יד', 'ידיים', 'ביצפס', 'טריצפס', 'פטיש', 'כפיפת מרפק', 'פשיטת מרפק', 'סקוט'] },
-            core:      { label: 'בטן וליבה',   emoji: '🧘', keywords: ['בטן', 'ליבה', 'פלאנק', 'גחון', 'כפיפות בטן'] },
-            other:     { label: 'אחר',        emoji: '⚙️', keywords: [] }
-        };
-
-        function categorizeExercise(name) {
-            const lower = (name || '').toLowerCase();
-            for (const key of ['chest', 'back', 'legs', 'shoulders', 'arms', 'core']) {
-                const group = MUSCLE_GROUPS[key];
-                if (group.keywords.some(kw => lower.includes(kw))) {
-                    return key;
-                }
-            }
-            return 'other';
-        }
-
-        // ============ MUSCLE GROUP BROWSER (hierarchical dropdown) ============
-
-        let analyticsSelectedIndex = -1;
-
-        // Collects one data point per day for an exercise, merging two sources:
-        // imported programmes (the best record of the past) and session logs
-        // (what was actually lifted). A session always wins for its own date.
-        //
-        // Deliberately ignores ex.history — those entries are edit timestamps,
-        // not workout dates, and plotting them mixes "when I typed" with
-        // "when I trained".
-        function gatherExerciseHistory(normalizedName) {
-            const { clusterOf } = computeExerciseClusters();
-            const matches = (name) => clusterOf[normalizeExerciseName((name || '').trim())] === normalizedName;
-
-            const byDay = new Map();
-
-            stateWorkouts.forEach(w => {
-                const t = new Date(w.date).getTime();
-                if (!Number.isFinite(t)) return;
-                w.exercises?.forEach(ex => {
-                    if (!matches(ex.name)) return;
-                    const k = dayKeyOf(w.date);
-                    if (!byDay.has(k)) {
-                        byDay.set(k, { timestamp: t, weight: ex.weight, reps: ex.reps, sets: ex.sets,
-                            planWeight: (ex.plan?.weight ?? ex.weight), performed: false });
-                    }
-                });
-            });
-
-            sessionLog.forEach(s => {
-                const t = new Date(s.date).getTime();
-                if (!Number.isFinite(t)) return;
-                s.entries?.forEach(e => {
-                    if (!matches(e.name)) return;
-                    byDay.set(dayKeyOf(s.date), {
-                        timestamp: t, weight: e.weight, reps: e.reps, sets: e.sets,
-                        // What the coach prescribed for that session, when recorded
-                        planWeight: (e.planWeight ?? null), performed: true
-                    });
-                });
-            });
-
-            return Array.from(byDay.values()).sort((a, b) => a.timestamp - b.timestamp);
-        }
-
-        // ============ EXERCISE OVERVIEW ============
-        // The old screen opened empty and asked you to search. But "what's my
-        // history on lateral raises" is a rare question; "am I progressing" and
-        // "where am I stuck" are the real ones. This builds the whole picture in
-        // a single pass so the page can answer them without any input.
-
-        function buildExerciseOverview() {
-            const rows = [];
-
-            allReadings().forEach(({ display, points }) => {
-                if (!points.length) return;
-
-                const latest = points[points.length - 1];
-                const first = points[0];
-
-                // Volume captures progress that weight alone misses — more reps at
-                // the same load, or a per-set change, is still progress.
-                const vol = p => entryVolume(p);
-                const delta = entryTopE1rm(latest) - entryTopE1rm(first);
-                const volDelta = vol(latest) - vol(first);
-
-                let state;
-                if (points.length < 3) state = 'new';
-                else if (delta > 0 || volDelta > 0) state = 'rising';
-                else state = 'stalled';
-
-                rows.push({
-                    display,
-                    group: categorizeExercise(display),
-                    readings: points.length,
-                    latest,
-                    delta,
-                    lastSeen: latest.t,
-                    state
-                });
-            });
-
-            // Stuck lifts first — that's the decision you came to make
-            const order = { stalled: 0, rising: 1, new: 2 };
-            rows.sort((a, b) => (order[a.state] - order[b.state]) || (b.lastSeen - a.lastSeen));
-            return rows;
-        }
-
-        // Rows carry a display name; the detail view needs the cluster key
-        function rootOf(display) {
-            const { clusterOf } = computeExerciseClusters();
-            return clusterOf[normalizeExerciseName((display || '').trim())] || '';
-        }
-
-        function openExerciseDetail(root) {
-            if (!root) return;
-            triggerHaptic(8);
-            document.getElementById('progress-main').style.display = 'none';
-            document.getElementById('analytics-detail').style.display = 'block';
-
-            const { exerciseMap } = computeExerciseClusters();
-            document.getElementById('detail-title').textContent = exerciseMap.get(root) || root;
-
-            runExerciseAnalytics(root);
-            const scroller = document.querySelector('.content-area');
-            if (scroller) scroller.scrollTop = 0;
-        }
-
-        function closeExerciseDetail() {
-            const detail = document.getElementById('analytics-detail');
-            const main = document.getElementById('progress-main');
-            if (!detail || !main) return;
-            triggerHaptic(8);
-            detail.style.display = 'none';
-            main.style.display = 'block';
-        }
-
-        function runExerciseAnalytics(normalizedName) {
-            const panel = document.getElementById('analytics-panel');
-            const empty = document.getElementById('analytics-empty');
-            
-            if (!normalizedName) { 
-                panel.style.display = 'none'; 
-                empty.style.display = 'block'; 
-                return; 
-            }
-            
-            panel.style.display = 'block'; 
-            empty.style.display = 'none';
-
-            const records = gatherExerciseHistory(normalizedName);
-
-            let maxWeight = 0;
-            let totalSetsCount = 0;
-            const dataPoints = [];
-            let logHtml = '';
-
-            records.forEach(r => {
-                totalSetsCount += r.sets || 0;
-                if (r.weight > maxWeight) maxWeight = r.weight;
-
-                const d = new Date(r.timestamp);
-                dataPoints.push({
-                    weight: r.weight,
-                    planWeight: r.planWeight,
-                    label: d.toLocaleDateString('he-IL', { day: 'numeric', month: 'short' }),
-                    timestamp: r.timestamp
-                });
-            });
-
-            // Newest first in the log — most recent session is what you look for
-            [...records].reverse().forEach(r => {
-                const d = new Date(r.timestamp);
-                logHtml += `
-                    <div class="log-row">
-                        <span>${r.performed ? '✅' : '📋'} <strong>${d.toLocaleDateString('he-IL')}</strong></span>
-                        <span>${r.weight} ק"ג | ${r.reps}×${r.sets}</span>
-                    </div>`;
-            });
-
-            document.getElementById('meta-pr').textContent = maxWeight + ' ק"ג';
-            document.getElementById('meta-count').textContent = totalSetsCount;
-            document.getElementById('analytics-logs').innerHTML = logHtml ||
-                '<div class="empty-state"><div class="empty-state-subtitle">אין היסטוריה לתרגיל הזה</div></div>';
-            buildSVGVectorGraph(dataPoints);
-        }
-
-        function buildSVGVectorGraph(points) {
-            const container = document.getElementById('graph-wrapper');
-            if (!container) return;
-            if (points.length < 2) {
-                container.innerHTML = '<div class="graph-empty">נדרש מידע מ-2+ אימונים</div>';
-                return;
-            }
-
-            // Fit the trend to the panel rather than making it a strip you scroll —
-            // the whole arc in one glance reads better. Guard against a zero width
-            // before layout settles.
-            const avail = (container.clientWidth || 340) - 16;
-            const W = Math.max(280, avail);
-            const H = 210;
-            const padX = 16;
-            const padTop = 30;      // headroom for the value labels above points
-            const padBottom = 26;   // room for the date axis
-
-            const weights = points.map(p => p.weight);
-            // The plan (prescribed) weights ride behind the performed line as a
-            // ghost, so the whole thesis of the app is one glance: where you
-            // followed the programme and where you diverged. Fold them into the
-            // domain so the ghost can't fall outside the plot.
-            const planVals = points.map(p => Number(p.planWeight)).filter(v => Number.isFinite(v) && v > 0);
-            const domain = weights.concat(planVals);
-            const maxV = Math.max(...weights);
-            const minV = Math.min(...weights);
-            const dMax = Math.max(...domain);
-            const dMin = Math.min(...domain);
-            const range = (dMax - dMin) || dMax * 0.1 || 1;
-            // Headroom above the peak; a floor a little under the trough so small
-            // week-to-week moves are actually visible instead of hugging the base.
-            const top = dMax + range * 0.25;
-            const bottom = Math.max(0, dMin - range * 0.35);
-            const span = (top - bottom) || 1;
-
-            const plotW = W - padX * 2;
-            const plotH = H - padTop - padBottom;
-            const baseY = padTop + plotH;
-            const xAt = i => padX + i * plotW / (points.length - 1);
-            const yAt = w => padTop + plotH - ((w - bottom) / span) * plotH;
-
-            const lastIdx = points.length - 1;
-            const maxIdx = weights.indexOf(maxV);
-
-            const coords = points.map((p, i) => [xAt(i), yAt(p.weight)]);
-            const linePath = 'M ' + coords.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' L ');
-            const areaPath = `M ${coords[0][0].toFixed(1)},${baseY.toFixed(1)} `
-                           + 'L ' + coords.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' L ')
-                           + ` L ${coords[lastIdx][0].toFixed(1)},${baseY.toFixed(1)} Z`;
-
-            // The plan ghost: connect points that carry a prescribed weight, and
-            // break the line across any gap rather than inventing a value.
-            let planPath = '', open = false, hasPlan = false;
-            points.forEach((p, i) => {
-                const pw = Number(p.planWeight);
-                if (Number.isFinite(pw) && pw > 0) {
-                    planPath += (open ? ' L ' : ' M ') + `${xAt(i).toFixed(1)},${yAt(pw).toFixed(1)}`;
-                    open = true; hasPlan = true;
-                } else {
-                    open = false;
-                }
-            });
-
-            // Reference lines: floor, midpoint, peak — each with its weight on the axis
-            let grid = '';
-            [bottom, (bottom + top) / 2, top].forEach(v => {
-                const y = yAt(v);
-                grid += `<line class="graph-grid" x1="${padX}" y1="${y.toFixed(1)}" x2="${(W - padX).toFixed(1)}" y2="${y.toFixed(1)}" />`
-                     +  `<text class="graph-axis-val" x="${padX}" y="${(y - 4).toFixed(1)}">${Math.round(v)}</text>`;
-            });
-
-            // Date ticks — ends always, a couple between, never crowded
-            const tickEvery = Math.max(1, Math.ceil(points.length / 4));
-            let ticks = '';
-            points.forEach((p, i) => {
-                if (i === 0 || i === lastIdx || i % tickEvery === 0) {
-                    ticks += `<text class="graph-text" x="${xAt(i).toFixed(1)}" y="${H - 8}" text-anchor="middle">${p.label}</text>`;
-                }
-            });
-
-            // Quiet nodes along the line; the peak and the latest reading stand out
-            let dots = '';
-            points.forEach((p, i) => {
-                const [x, y] = coords[i];
-                if (i === lastIdx) {
-                    dots += `<circle class="graph-halo" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9" />`
-                         +  `<circle class="graph-dot last" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5" />`;
-                } else if (i === 0 || i === maxIdx || points.length <= 20) {
-                    const peakCls = i === maxIdx ? ' peak' : '';
-                    dots += `<circle class="graph-dot${peakCls}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3" />`;
-                }
-            });
-
-            // Call out the latest weight, and the peak when it isn't the latest
-            let labels = `<text class="graph-val" x="${xAt(lastIdx).toFixed(1)}" y="${(yAt(points[lastIdx].weight) - 12).toFixed(1)}" text-anchor="middle">${points[lastIdx].weight}</text>`;
-            if (maxIdx !== lastIdx) {
-                labels += `<text class="graph-val peak" x="${xAt(maxIdx).toFixed(1)}" y="${(yAt(maxV) - 12).toFixed(1)}" text-anchor="middle">${maxV}</text>`;
-            }
-
-            const legend = hasPlan
-                ? `<div class="graph-legend"><span><i></i>ביצוע</span><span><i class="plan"></i>תוכנית</span></div>`
-                : '';
-
-            container.innerHTML =
-                `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="display:block; direction:ltr; max-width:100%;">
-                    <defs>
-                        <linearGradient id="pgAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%"   style="stop-color:var(--accent); stop-opacity:0.28" />
-                            <stop offset="100%" style="stop-color:var(--accent); stop-opacity:0" />
-                        </linearGradient>
-                    </defs>
-                    ${grid}
-                    <path class="graph-area" d="${areaPath}" fill="url(#pgAreaGrad)" />
-                    ${hasPlan ? `<path class="graph-plan" d="${planPath.trim()}" pathLength="100" />` : ''}
-                    <path class="graph-line" d="${linePath}" pathLength="100" />
-                    ${dots}
-                    ${labels}
-                    ${ticks}
-                </svg>${legend}`;
-        }
 
         function rebuildChangesSummaryReport() {
             if (stateWorkouts.length === 0) return toggleReportingButtons(false);
