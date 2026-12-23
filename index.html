@@ -3566,6 +3566,8 @@
         /* A non-scrolling flex footer: the list ends above it, with no spacer
            for the timer. Only its buttons need to clear the gesture area. */
         .workout-dock {
+            --coach-button-size: 44px;
+            --coach-dock-gap: 7px;
             display: flex; flex: none; flex-direction: column; position: relative; z-index: 100;
             padding-bottom: var(--dock-bottom);
             background: var(--surface-1);
@@ -3574,21 +3576,23 @@
         .workout-dock[hidden], .workout-dock [hidden] { display: none !important; }
         body.signed-out .workout-dock { display: none; }
         .workout-dock-inner {
-            display: flex; flex-direction: column; gap: 6px;
+            position: relative;
             margin-inline: auto; width: 100%; max-width: 520px;
             padding: 4px max(12px, var(--safe-start)) 0 max(12px, var(--safe-end));
         }
-        .workout-dock-nav {
-            display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-            align-items: center; gap: 6px;
+        /* Reserve transparent space so the floating control cannot cover the
+           last exercise, while the dock surface contains just the timer. */
+        .workout-dock:has(.coach-fab:not(.hidden)) {
+            margin-block-start: calc(var(--coach-button-size) + var(--coach-dock-gap));
         }
-        .workout-dock-nav:not(:has(.coach-fab:not(.hidden))) { display: none; }
         .workout-dock .coach-fab {
-            position: relative; inset: auto; bottom: auto; grid-column: 3; grid-row: 1;
-            justify-self: end; margin-inline-end: 3px;
+            position: absolute;
+            top: auto;
+            inset-inline: auto max(15px, calc(var(--safe-end) + 3px));
+            bottom: calc(100% + var(--coach-dock-gap));
         }
         .workout-dock .coach-fab.hidden { display: none; }
-        .workout-dock .coach-fab-btn { width: 44px; height: 44px; }
+        .workout-dock .coach-fab-btn { width: var(--coach-button-size); height: var(--coach-button-size); }
         .workout-dock #timer-widget {
             display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; position: static;
             width: 100%; max-width: none; margin: 0;
@@ -3609,7 +3613,7 @@
             /* Leave 8px above the 52px timer and 4px dock top. */
             bottom: calc(var(--dock-bottom) + 64px + var(--dock-nav-space, 0px) + var(--dock-wrap-space, 0px));
         }
-        body:has(.workout-dock-nav .coach-fab:not(.hidden)) { --dock-nav-space: 50px; }
+        body:has(.workout-dock .coach-fab:not(.hidden)) { --dock-nav-space: 51px; }
         @media (max-width: 350px) {
             .workout-dock #timer-widget { padding-inline: 4px; gap: 4px; }
             .workout-dock #timer-widget .timer-main-row,
@@ -3942,14 +3946,12 @@
         </div>
         <section class="workout-dock" id="workout-dock" aria-label="ניווט ומנוחה באימון" hidden>
             <div class="workout-dock-inner">
-                <div class="workout-dock-nav">
-                    <div class="coach-fab hidden" id="coach-fab">
-                        <div class="coach-fab-scrim" onclick="closeCoachFab()"></div>
-                        <div class="coach-fab-panel" id="coach-fab-panel"></div>
-                        <button class="coach-fab-btn" onclick="toggleCoachFab()" aria-label="עדכון למאמן">
-                            <span data-icon="message" data-icon-size="20"></span><span class="coach-fab-badge" id="coach-fab-badge"></span>
-                        </button>
-                    </div>
+                <div class="coach-fab hidden" id="coach-fab">
+                    <div class="coach-fab-scrim" onclick="closeCoachFab()"></div>
+                    <div class="coach-fab-panel" id="coach-fab-panel"></div>
+                    <button class="coach-fab-btn" onclick="toggleCoachFab()" aria-label="עדכון למאמן">
+                        <span data-icon="message" data-icon-size="20"></span><span class="coach-fab-badge" id="coach-fab-badge"></span>
+                    </button>
                 </div>
                 <div class="timer-card" id="timer-widget" role="group" aria-label="טיימר מנוחה">
                     <div class="timer-main-row">
