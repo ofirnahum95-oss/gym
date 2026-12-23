@@ -1594,115 +1594,62 @@
             display: flex;
             align-items: center;
             gap: var(--s2);
-            min-height: 44px;
-            padding-inline: var(--s1);
+            min-height: 56px;
+            padding: 5px var(--s1);
             border-radius: var(--r-sm);
             list-style: none;
             cursor: pointer;
             touch-action: manipulation;
-            white-space: nowrap;
         }
-
         .last-time-toggle::-webkit-details-marker { display: none; }
         .last-time-toggle:active { background: var(--surface-1); }
         .last-time-toggle:focus-visible { outline: 2px solid var(--ink-soft); outline-offset: -2px; }
-
+        .last-time-label { display: grid; gap: 2px; flex: 1 1 auto; min-width: 0; }
         .last-time-title { font-size: var(--t-sm); font-weight: 700; }
-        .last-time-preview {
-            min-width: 0;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            color: var(--ink-soft);
-        }
-        .last-time-chevron {
-            flex: none;
-            margin-inline-start: auto;
-            color: var(--ink-soft);
-        }
+        .last-time-preview { color: var(--ink-soft); font-size: var(--t-micro); }
+        .last-time-chevron { flex: none; margin-inline-start: auto; color: var(--ink-soft); }
         .last-time[open] > .last-time-toggle .last-time-chevron { transform: rotate(180deg); }
+
+        .last-time-trend { display: grid; gap: 1px; justify-items: start; flex: none; white-space: nowrap; }
+        .last-time-trend-label { color: var(--ink-soft); font-size: var(--t-micro); }
+        .last-time-trend-data { display: flex; align-items: center; gap: 4px; direction: ltr; color: var(--nav-ink); }
+        .last-time-trend-change { font-size: var(--t-micro); }
+        .last-time-spark { display: block; flex: none; }
+        .last-time-spark-wash { fill: var(--accent-wash); }
+        .last-time-spark-line {
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.6;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+        .last-time-spark-dot { fill: currentColor; }
 
         .last-time-detail {
             display: grid;
-            gap: var(--s2);
-            padding: var(--s2) var(--s2) 0;
+            gap: var(--s1);
+            border-top: 1px solid var(--rule-soft);
+            padding: var(--s2) var(--s1) 0;
         }
         .last-time:not([open]) > .last-time-detail { display: none; }
-
+        .last-time-date { color: var(--ink-faint); font-size: var(--t-micro); }
         .last-time-note { color: var(--ink-faint); margin: 0; }
         .last-time-summary { color: var(--ink-soft); margin: 0; }
-        .last-time-sets {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 6px;
-            list-style: none;
-            margin: 0;
-            padding: 0;
-        }
-
+        .last-time-sets { display: grid; list-style: none; margin: 0; padding: 0; }
         .last-time-sets li {
-            display: inline-flex;
+            display: flex;
             align-items: center;
-            gap: 6px;
-            padding: 3px 7px;
-            border: 1px solid var(--rule);
-            border-radius: var(--r-md);
+            justify-content: space-between;
+            gap: var(--s2);
+            min-height: 35px;
+            padding-block: var(--s1);
             color: var(--ink-soft);
         }
-
-        .last-time bdi {
-            font-family: var(--mono);
-            font-weight: 600;
-            font-variant-numeric: tabular-nums;
-        }
-
-        .last-time-compare {
-            width: 100%;
-            border-collapse: collapse;
-            table-layout: fixed;
-            line-height: 1.4;
-        }
-
-        .last-time-compare th, .last-time-compare td {
-            padding: 3px 0;
-            text-align: center;
-            vertical-align: middle;
-        }
-
-        .last-time-compare th:first-child {
-            width: 46%;
-            text-align: start;
-        }
-
-        .last-time-compare thead { color: var(--ink-faint); }
-        .last-time-compare tbody th { font-weight: 500; color: var(--ink-soft); }
-        .last-time-compare tbody tr { border-top: 1px solid var(--rule-soft); }
-
-        .last-time-chart-toggle {
-            display: inline-flex;
-            align-items: center;
-            min-height: 44px;
-            padding: 0 6px;
-            margin-inline-start: -6px;
-            border: 0;
-            background: none;
-            color: var(--ink-soft);
-            font: inherit;
-            font-weight: 600;
-            cursor: pointer;
-        }
-
-        .last-time-chart { display: flex; align-items: center; gap: var(--s3); color: var(--ink-soft); }
-        .last-time-chart[hidden] { display: none; }
-        .spark { flex-shrink: 0; overflow: visible; }
-        .spark-line {
-            fill: none;
-            stroke: var(--ink-soft);
-            stroke-width: 1.5;
-            stroke-linecap: round;
-            stroke-linejoin: round;
-            vector-effect: non-scaling-stroke;
-        }
-        .spark-head { fill: var(--ink-soft); }
+        .last-time-sets li + li { border-top: 1px solid var(--rule-soft); }
+        .last-time-set-value { display: flex; align-items: baseline; justify-content: flex-end; flex-wrap: wrap; gap: 3px 6px; color: var(--ink); }
+        .last-time-set-unit { white-space: nowrap; }
+        .last-time-set-times { color: var(--ink-faint); }
+        .last-time bdi { font-family: var(--mono); font-weight: 600; font-variant-numeric: tabular-nums; }
 
         /* ============ Superset ============ */
 
@@ -4214,7 +4161,7 @@
             // leaving it set means the next account inherits open editors and
             // a stage position that no longer refer to anything.
             openNoteIndex = null;
-            sparkOpenIndex = null;
+
             editingBwDayKey = null;
             renamingWorkoutId = null;
             editingSessionId = null;
@@ -5151,7 +5098,7 @@
             // once a different programme is showing — clear it or an unrelated
             // exercise opens with its editor expanded.
             openNoteIndex = null;
-            sparkOpenIndex = null;
+
             renderWeeklyWorkoutDashboard();
             closeWorkoutPicker();
             triggerHaptic(10);
@@ -5200,7 +5147,7 @@
             seekFirstUndone();
             stageIndex = 0;
             openNoteIndex = null;
-            sparkOpenIndex = null;
+
             renderWeeklyWorkoutDashboard();
             renderWorkoutPickerSheet();
             triggerHaptic(8);
@@ -5486,18 +5433,12 @@
             animateWeightUpdate(valueEl, null, null);
 
             const stepper = valueEl.closest('.inline-stepper');
-            const card = input.closest('.workout-card');
 
             // The card no longer shows a plan comparison — just keep the
             // label plain.
             const label = stepper?.querySelector('.stepper-label');
             if (label) label.textContent = field === 'weight' ? 'משקל' : 'חזרות × סטים';
 
-            // Either scalar field can change the comparison. Update only its
-            // numbers so an expanded chart and the current editor stay in place.
-            const comparison = card?.querySelector('.last-time-metrics');
-            const prev = lastPerformedFor(ex.name);
-            if (comparison && prev?.performed) comparison.innerHTML = lastTimeComparison(ex, prev);
             return true;
         }
 
@@ -5597,26 +5538,31 @@
             const { clusterOf } = computeExerciseClusters();
             const series = new Map();
             const todayK = todayKey();
+            const now = Date.now();
             sessionLog.forEach(session => {
                 if (!session.date) return;
                 const t = new Date(session.date).getTime();
-                if (!Number.isFinite(t) || dayKeyOf(session.date) >= todayK) return;
+                if (!Number.isFinite(t) || t > now || dayKeyOf(session.date) >= todayK) return;
+                const totals = new Map();
                 session.entries?.forEach(e => {
                     const root = clusterOf[normalizeExerciseName((e.name || '').trim())];
+                    if (!root) return;
                     const metrics = lastTimeMetrics(e);
-                    if (!root || !metrics) return;
+                    const known = totals.get(root);
+                    totals.set(root, known === null || !metrics ? null : (known ?? 0) + metrics.volume);
+                });
+                totals.forEach((v, root) => {
+                    if (!Number.isFinite(v)) return;
                     if (!series.has(root)) series.set(root, []);
-                    series.get(root).push({ t, v: metrics.volume });
+                    series.get(root).push({ t, v });
                 });
             });
 
             const latestByRoot = new Map();
             series.forEach((points, root) => {
-                if (points.length < 2) return;
-                const latest = points.sort((a, b) => a.t - b.t).slice(-6);
-                if (latest.some(p => p.v > 0)) latestByRoot.set(root, latest);
+                const latest = points.sort((a, b) => a.t - b.t).slice(-5);
+                if (latest.length >= 2 && latest.some(p => p.v > 0)) latestByRoot.set(root, latest);
             });
-            // Aliases display the same exercise series as the last-performed card.
             sparkIndex = new Map();
             for (const key in clusterOf) {
                 const points = latestByRoot.get(clusterOf[key]);
@@ -5695,32 +5641,35 @@
             return readingTrend(entry, pts[idx - 1]);
         }
 
-        function sparklineFor(exerciseName) {
+        function renderLastTimeTrend(exerciseName) {
             const key = normalizeExerciseName((exerciseName || '').trim());
-            const pts = sparkIndex.get(key);
-            if (!pts || pts.length < 2) return '';
-
-            const vals = pts.map(p => p.v);
-            const W = 52, H = 18, pad = 2;
-            const min = Math.min(...vals);
-            const max = Math.max(...vals);
-            const span = max - min || 1;
-            const stepX = (W - pad * 2) / (vals.length - 1);
-
-            const coords = vals.map((v, i) => {
-                const x = pad + i * stepX;
-                const y = H - pad - ((v - min) / span) * (H - pad * 2);
-                return [x, y];
-            });
-
-            const path = coords.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
-            const last = coords[coords.length - 1];
-
-            // Neutral line: external-load volume, not a strength verdict.
-            return `<svg class="spark" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="נפח כולל באימונים שנרשמו">
-                <path class="spark-line" d="${path}"/>
-                <circle class="spark-head" cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="2.2"/>
-            </svg>`;
+            const vals = sparkIndex.get(key)?.map(p => p.v);
+            if (!vals || vals.length < 2) return '';
+            const W = 65, H = 24, pad = 4;
+            const min = Math.min(...vals), max = Math.max(...vals);
+            const points = vals.map((v, i) => [
+                (pad + i * (W - pad * 2) / (vals.length - 1)).toFixed(1),
+                (max === min ? H / 2 : H - pad - (v - min) / (max - min) * (H - pad * 2)).toFixed(1)
+            ]);
+            const path = points.map(([x,y], i) => `${i ? 'L' : 'M'}${x},${y}`).join(' ');
+            const wash = `${path} L${W - pad},${H - 1} L${pad},${H - 1} Z`;
+            const next = vals[vals.length - 1], prev = vals[vals.length - 2];
+            const ratio = prev > 0 ? (next / prev - 1) * 100 : 0;
+            const rounded = Math.round(Math.abs(ratio) * 10) / 10;
+            const change = !prev && next > 0 ? 'עלה' : !Number.isFinite(ratio) ? 'עלה' :
+                ratio === 0 ? '0%' : `${ratio > 0 ? '+' : '−'}${rounded === 0 ? '<0.1' : lastTimeFormat(rounded)}%`;
+            const a11y = `נפח התרגיל ב־${vals.length} האימונים האחרונים שנרשמו: ${vals.map(lastTimeFormat).join(', ')} ק״ג. שינוי לעומת האימון שלפניו: ${change}`;
+            return `<span class="last-time-trend" role="img" aria-label="${escAttr(a11y)}">
+                <span class="last-time-trend-label" aria-hidden="true">נפח · ${vals.length} אימונים</span>
+                <span class="last-time-trend-data" aria-hidden="true">
+                    <bdi dir="ltr" class="last-time-trend-change">${esc(change)}</bdi>
+                    <svg class="last-time-spark" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true" focusable="false">
+                        <path class="last-time-spark-wash" d="${wash}"/>
+                        <path class="last-time-spark-line" d="${path}"/>
+                        ${points.map(([x,y], i) => `<circle class="last-time-spark-dot" cx="${x}" cy="${y}" r="${i === points.length - 1 ? 2.8 : 1.5}"/>`).join('')}
+                    </svg>
+                </span>
+            </span>`;
         }
 
         // ============ STAGE MODE ============
@@ -5745,7 +5694,6 @@
 
         // Which exercise's note editor is expanded — cleared whenever it closes.
         let openNoteIndex = null;
-        let sparkOpenIndex = null;   // which exercise's last-time row has its sparkline expanded
 
         // A slide is one exercise, or a superset pair that belongs together
         function buildSlides(exercises) {
@@ -5905,27 +5853,6 @@
                     if (el) el.focus();
                 });
             }
-        }
-
-        function toggleSpark(index) {
-            const button = document.getElementById(`last-time-chart-button-${index}`);
-            const panel = document.getElementById(`last-time-chart-${index}`);
-            if (!button || !panel) return;
-            triggerHaptic(6);
-            if (sparkOpenIndex !== null && sparkOpenIndex !== index) {
-                const prior = document.getElementById(`last-time-chart-${sparkOpenIndex}`);
-                const priorButton = document.getElementById(`last-time-chart-button-${sparkOpenIndex}`);
-                if (prior) prior.hidden = true;
-                if (priorButton) {
-                    priorButton.setAttribute('aria-expanded', 'false');
-                    priorButton.textContent = 'גרף נפח';
-                }
-            }
-            const open = panel.hidden;
-            sparkOpenIndex = open ? index : null;
-            panel.hidden = !open;
-            button.setAttribute('aria-expanded', String(open));
-            button.textContent = open ? 'הסתר גרף נפח' : 'גרף נפח';
         }
 
         function saveNoteValue(exerciseIndex, value) {
@@ -6843,7 +6770,7 @@
             // points at whatever exercise happens to sit at that index after
             // the reorder — not the one it was actually open for.
             openNoteIndex = null;
-            sparkOpenIndex = null;
+
 
             triggerHaptic(10);
             renderWeeklyWorkoutDashboard();
@@ -6914,7 +6841,7 @@
 
             clearTimeout(stageAdvanceTimer);
             openNoteIndex = null;
-            sparkOpenIndex = null;
+
             const nextSlides = buildSlides(exercises);
             const nearest = partner ? exercises.indexOf(partner) : Math.min(index, exercises.length - 1);
             stageIndex = Math.max(0, nextSlides.findIndex(unit => unit.includes(nearest)));
@@ -7593,64 +7520,50 @@
             return Number.isFinite(volume) && Number.isFinite(totalReps) ? { maxWeight, volume, totalReps } : null;
         }
 
-        function lastTimeComparison(ex, prev) {
-            const current = lastTimeMetrics(ex);
-            const previous = lastTimeMetrics(prev);
-            if (!current || !previous) return '<p class="last-time-note">אין מספיק נתונים להשוואה</p>';
-            const row = (label, before, after) => `<tr><th scope="row">${label}</th>
-                <td><bdi dir="ltr">${lastTimeFormat(before)}</bdi></td>
-                <td><bdi dir="ltr">${lastTimeFormat(after)}</bdi></td></tr>`;
-            const bodyweight = current.maxWeight === 0 && previous.maxWeight === 0;
-            return `<table class="last-time-compare" aria-label="השוואת נתוני האימון">
-                <thead><tr><th scope="col">מדד</th><th scope="col">קודם</th><th scope="col">עכשיו</th></tr></thead>
-                <tbody>${bodyweight
-                    ? row('סה״כ חזרות', previous.totalReps, current.totalReps)
-                    : row('משקל מרבי (ק״ג)', previous.maxWeight, current.maxWeight) +
-                      row('נפח כולל (ק״ג)', previous.volume, current.volume)}</tbody>
-            </table>`;
-        }
+        const lastTimeDateLabel = new Intl.DateTimeFormat('he-IL', { day: 'numeric', month: 'short', year: 'numeric' });
 
-        function renderLastTime(ex, prev, index) {
+        function renderLastTime(ex, prev) {
             if (!prev) return '';
             const detailed = hasSetLog(prev);
             const fmt = (value, minimum, integer) => lastTimeFormat(lastTimeNumber(value, minimum, integer));
             const sets = detailed
-                ? `<p class="last-time-note">משקל (ק״ג) × חזרות</p>
-                   <ol class="last-time-sets" role="list">${prev.setLog.map((set, i) => `<li>
-                       <span>סט ${i + 1}</span><bdi dir="ltr">${fmt(set?.weight, 0)} × ${fmt(set?.reps, 1, true)}</bdi>
+                ? `<ol class="last-time-sets" role="list">${prev.setLog.map((set, i) => `<li>
+                       <span>סט ${i + 1}</span>
+                       <span class="last-time-set-value">
+                           <span class="last-time-set-unit"><bdi dir="ltr">${fmt(set?.weight, 0)}</bdi> ק״ג</span>
+                           <span class="last-time-set-times">×</span>
+                           <span class="last-time-set-unit"><bdi dir="ltr">${fmt(set?.reps, 1, true)}</bdi> חזרות</span>
+                       </span>
                    </li>`).join('')}</ol>`
                 : `<p class="last-time-summary"><bdi dir="ltr">${fmt(prev.sets, 1, true)}</bdi> סטים ·
                        <bdi dir="ltr">${fmt(prev.reps, 1, true)}</bdi> חזרות ·
                        <bdi dir="ltr">${fmt(prev.weight, 0)}</bdi> ק״ג</p>
-                   <p class="last-time-note">נשמר סיכום בלבד, ללא פירוט סטים</p>`;
+                   ${prev.performed ? '<p class="last-time-note">נשמר סיכום בלבד, ללא פירוט סטים</p>' : ''}`;
             const previous = lastTimeMetrics(prev);
             const preview = previous
                 ? (previous.maxWeight > 0
                     ? `<bdi dir="ltr">${fmt(detailed ? prev.setLog.length : prev.sets, 1, true)}</bdi> סטים · עד <bdi dir="ltr">${lastTimeFormat(previous.maxWeight)}</bdi> ק״ג`
                     : `<bdi dir="ltr">${lastTimeFormat(previous.totalReps)}</bdi> חזרות בסה״כ`)
                 : 'הצג פירוט';
-            const spark = prev.performed ? sparklineFor(ex.name) : '';
-            const open = sparkOpenIndex === index;
+            const trend = prev.performed ? renderLastTimeTrend(ex.name) : '';
+            const date = new Date(prev.timestamp);
+            const day = Number.isFinite(date.getTime())
+                ? `<time class="last-time-date" datetime="${dayKeyOf(date)}">${esc(lastTimeDateLabel.format(date))}</time>` : '';
             return `<details class="last-time">
                 <summary class="last-time-toggle">
-                    <span class="last-time-title">${prev.performed ? 'אימון קודם' : 'תוכנית קודמת'}</span>
-                    <span class="last-time-preview">${preview}</span>
+                    <span class="last-time-label">
+                        <span class="last-time-title">${prev.performed ? 'אימון קודם' : 'תוכנית קודמת'}</span>
+                        <span class="last-time-preview">${preview}</span>
+                    </span>
+                    ${trend}
                     <svg class="last-time-chevron" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
                         <path d="M4 6.5 8 10.5 12 6.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
                 </summary>
                 <div class="last-time-detail">
+                    ${day}
                     ${sets}
-                    ${prev.performed
-                        ? `<div class="last-time-metrics">${lastTimeComparison(ex, prev)}</div>`
-                        : '<p class="last-time-note">אין אימון קודם שנשמר ביומן</p>'}
-                    ${spark ? `<div>
-                        <button class="last-time-chart-toggle" type="button" id="last-time-chart-button-${index}"
-                            aria-controls="last-time-chart-${index}" aria-expanded="${open}" onclick="toggleSpark(${index})">${open ? 'הסתר גרף נפח' : 'גרף נפח'}</button>
-                        <div class="last-time-chart" id="last-time-chart-${index}"${open ? '' : ' hidden'}>
-                            ${spark}<span>נפח כולל באימונים קודמים</span>
-                        </div>
-                    </div>` : ''}
+                    ${prev.performed ? '' : '<p class="last-time-note">אין אימון קודם שנשמר ביומן</p>'}
                 </div>
             </details>`;
         }
@@ -7728,7 +7641,7 @@
 
         function generateInlineExerciseRow(ex, index, compact = false) {
             const isDone = isCompletedToday(ex);
-            const prevRow = renderLastTime(ex, lastPerformedFor(ex.name), index);
+            const prevRow = renderLastTime(ex, lastPerformedFor(ex.name));
 
             // Per-set mode swaps the two summary tiles for one editable row per set.
             // Off by default, so a scalar card is byte-for-byte what it was before.
@@ -9353,7 +9266,7 @@
                 // record survives even when its final exercise was removed.
                 stateWorkouts.forEach(w => { if (w.exercises == null) w.exercises = []; });
                 migrateWorkoutData(stateWorkouts); // adapt for this UI only, no boot write
-                openNoteIndex = null; sparkOpenIndex = null; renamingWorkoutId = null;
+                openNoteIndex = null; renamingWorkoutId = null;
             } else if (path === '/sessions') {
                 sessionLog = list();
                 editingSessionId = null;
