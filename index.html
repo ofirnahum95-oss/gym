@@ -3562,12 +3562,14 @@
            to the lowest edge of the screen and fills the home-indicator area,
            so no blank band can appear beneath the timer. The buttons still sit
            above the full safe-area inset, out of the gesture zone. */
-        body { --dock-bottom: var(--safe-bottom); }
-        /* A non-scrolling flex footer: the list ends above it, with no spacer
-           for the timer. Only its buttons need to clear the gesture area. */
-        .workout-dock {
+        body {
+            --dock-bottom: var(--safe-bottom);
             --coach-button-size: 44px;
             --coach-dock-gap: 7px;
+        }
+        /* A non-scrolling flex footer: the list ends at the timer bar.
+           The coach button floats over the list, not over a reserved row. */
+        .workout-dock {
             display: flex; flex: none; flex-direction: column; position: relative; z-index: 100;
             padding-bottom: var(--dock-bottom);
             background: var(--surface-1);
@@ -3580,10 +3582,13 @@
             margin-inline: auto; width: 100%; max-width: 520px;
             padding: 4px max(12px, var(--safe-start)) 0 max(12px, var(--safe-end));
         }
-        /* Reserve transparent space so the floating control cannot cover the
-           last exercise, while the dock surface contains just the timer. */
-        .workout-dock:has(.coach-fab:not(.hidden)) {
-            margin-block-start: calc(var(--coach-button-size) + var(--coach-dock-gap));
+        /* Put clearance inside the scrolling list, so the last controls can
+           scroll above the button without clipping the exercises behind it. */
+        .app-viewport:has(#view-workout.active):has(.workout-dock:not([hidden]) .coach-fab:not(.hidden)) .content-area {
+            scroll-padding-block-end: calc(12px + var(--coach-button-size) + var(--coach-dock-gap));
+        }
+        .app-viewport:has(#view-workout.active):has(.workout-dock:not([hidden]) .coach-fab:not(.hidden)) #view-workout {
+            padding-block-end: calc(4px + var(--coach-button-size) + var(--coach-dock-gap));
         }
         .workout-dock .coach-fab {
             position: absolute;
