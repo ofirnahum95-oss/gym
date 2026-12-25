@@ -7357,11 +7357,13 @@
             let maxWeight = 0, totalReps = 0, volume = 0;
             for (const row of rows) {
                 const weight = lastTimeNumber(row?.weight, 0);
-                const reps = lastTimeNumber(row?.reps, 1, true);
-                if (weight === null || reps === null) return null;
-                maxWeight = Math.max(maxWeight, weight);
-                totalReps += reps * setCount;
-                volume += weight * reps * setCount;
+                const reps = lastTimeNumber(row?.reps, 0, true);
+                // A blank or zero-rep set contributes no volume. An unfinished
+                // row must not hide the work from the other rows while editing.
+                if (!givenSets && (weight === null || reps === null)) return null;
+                maxWeight = Math.max(maxWeight, weight ?? 0);
+                totalReps += (reps ?? 0) * setCount;
+                volume += (weight ?? 0) * (reps ?? 0) * setCount;
             }
             return Number.isFinite(volume) && Number.isFinite(totalReps) ? { maxWeight, volume, totalReps } : null;
         }
@@ -7378,11 +7380,11 @@
                        <span class="last-time-set-value">
                            <span class="last-time-set-unit"><bdi dir="ltr">${fmt(set?.weight, 0)}</bdi> ק״ג</span>
                            <span class="last-time-set-times">×</span>
-                           <span class="last-time-set-unit"><bdi dir="ltr">${fmt(set?.reps, 1, true)}</bdi> חזרות</span>
+                           <span class="last-time-set-unit"><bdi dir="ltr">${fmt(set?.reps, 0, true)}</bdi> חזרות</span>
                        </span>
                    </li>`).join('')}</ol>`
                 : `<p class="last-time-summary"><bdi dir="ltr">${fmt(prev.sets, 1, true)}</bdi> סטים ·
-                       <bdi dir="ltr">${fmt(prev.reps, 1, true)}</bdi> חזרות ·
+                       <bdi dir="ltr">${fmt(prev.reps, 0, true)}</bdi> חזרות ·
                        <bdi dir="ltr">${fmt(prev.weight, 0)}</bdi> ק״ג</p>
                    ${prev.performed ? '<p class="last-time-note">נשמר סיכום בלבד, ללא פירוט סטים</p>' : ''}`;
             const previous = lastTimeMetrics(prev);
