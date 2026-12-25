@@ -1610,12 +1610,16 @@
         .last-time-chevron { flex: none; margin-inline-start: auto; color: var(--ink-soft); }
         .last-time[open] > .last-time-toggle .last-time-chevron { transform: rotate(180deg); }
 
+        .last-time-trend-slot:empty { display: none; }
         .last-time-trend { display: grid; gap: 1px; justify-items: start; flex: none; white-space: nowrap; }
         .last-time-trend-label { color: var(--ink-soft); font-size: var(--t-micro); }
-        .last-time-trend-data { display: flex; align-items: center; gap: 4px; direction: ltr; color: var(--nav-ink); }
+        .last-time-trend-data { display: flex; align-items: center; gap: 4px; direction: ltr; color: var(--ink-soft); }
+        .last-time-trend-data.is-up { color: var(--nav-ink); }
+        .last-time-trend-data.is-down { color: #b4232b; }
+        body.dark-mode .last-time-trend-data.is-down { color: #ff8b90; }
         .last-time-trend-change { font-size: var(--t-micro); }
         .last-time-spark { display: block; flex: none; }
-        .last-time-spark-wash { fill: var(--accent-wash); }
+        .last-time-spark-wash { fill: currentColor; fill-opacity: .12; }
         .last-time-spark-line {
             fill: none;
             stroke: currentColor;
@@ -5471,7 +5475,8 @@
 
             // Only one number changed — repaint that, not the whole list
             const painted = paintMetric(exerciseIndex, field, targetExercise);
-            if (!painted) renderWeeklyWorkoutDashboard();
+            if (painted) paintWorkoutComparison(exerciseIndex, targetExercise);
+            else renderWeeklyWorkoutDashboard();
 
             rebuildChangesSummaryReport();
             renderCoachUpdateCard();
@@ -5609,25 +5614,23 @@
                 if (!session.date) return;
                 const t = new Date(session.date).getTime();
                 if (!Number.isFinite(t) || t > now || dayKeyOf(session.date) >= todayK) return;
-                const totals = new Map();
                 session.entries?.forEach(e => {
                     const root = clusterOf[normalizeExerciseName((e.name || '').trim())];
                     if (!root) return;
-                    const metrics = lastTimeMetrics(e);
-                    const known = totals.get(root);
-                    totals.set(root, known === null || !metrics ? null : (known ?? 0) + metrics.volume);
-                });
-                totals.forEach((v, root) => {
-                    if (!Number.isFinite(v)) return;
-                    if (!series.has(root)) series.set(root, []);
-                    series.get(root).push({ t, v });
+                    if (!series.has(root)) series.set(root, new Map());
+                    // Match the previous-workout detail: at the same timestamp,
+                    // take the last matching entry, not a sum of related entries.
+                    series.get(root).set(t, lastTimeMetrics(e)?.volume);
                 });
             });
 
             const latestByRoot = new Map();
             series.forEach((points, root) => {
-                const latest = points.sort((a, b) => a.t - b.t).slice(-5);
-                if (latest.length >= 2 && latest.some(p => p.v > 0)) latestByRoot.set(root, latest);
+                const latest = [...points]
+                    .filter(([, v]) => Number.isFinite(v))
+                    .map(([t, v]) => ({ t, v }))
+                    .sort((a, b) => a.t - b.t).slice(-4);
+                latestByRoot.set(root, latest);
             });
             sparkIndex = new Map();
             for (const key in clusterOf) {
@@ -5707,10 +5710,16 @@
             return readingTrend(entry, pts[idx - 1]);
         }
 
-        function renderLastTimeTrend(exerciseName) {
-            const key = normalizeExerciseName((exerciseName || '').trim());
-            const vals = sparkIndex.get(key)?.map(p => p.v);
-            if (!vals || vals.length < 2) return '';
+        function renderLastTimeTrend(ex, previous) {
+            const prev = previous?.performed ? lastTimeMetrics(previous)?.volume : undefined;
+            const current = lastTimeMetrics(ex)?.volume;
+            if (prev === undefined || current === undefined) return '';
+            const key = normalizeExerciseName((ex.name || '').trim());
+            const older = (sparkIndex.get(key) || [])
+                .filter(p => p.t < previous.timestamp).slice(-3).map(p => p.v);
+            // The final pair is the saved exercise shown below and the exercise
+            // being edited now. Both use the same weight × reps volume metric.
+            const vals = [...older, prev, current];
             const W = 65, H = 24, pad = 4;
             const min = Math.min(...vals), max = Math.max(...vals);
             const points = vals.map((v, i) => [
@@ -5719,15 +5728,17 @@
             ]);
             const path = points.map(([x,y], i) => `${i ? 'L' : 'M'}${x},${y}`).join(' ');
             const wash = `${path} L${W - pad},${H - 1} L${pad},${H - 1} Z`;
-            const next = vals[vals.length - 1], prev = vals[vals.length - 2];
-            const ratio = prev > 0 ? (next / prev - 1) * 100 : 0;
+            const diff = current - prev;
+            const same = Math.abs(diff) <= Number.EPSILON * 8 * Math.max(current, prev);
+            const tone = same ? '' : diff > 0 ? 'is-up' : 'is-down';
+            const ratio = prev > 0 ? (diff / prev) * 100 : Infinity;
             const rounded = Math.round(Math.abs(ratio) * 10) / 10;
-            const change = !prev && next > 0 ? 'עלה' : !Number.isFinite(ratio) ? 'עלה' :
-                ratio === 0 ? '0%' : `${ratio > 0 ? '+' : '−'}${rounded === 0 ? '<0.1' : lastTimeFormat(rounded)}%`;
-            const a11y = `נפח התרגיל ב־${vals.length} האימונים האחרונים שנרשמו: ${vals.map(lastTimeFormat).join(', ')} ק״ג. שינוי לעומת האימון שלפניו: ${change}`;
+            const change = same ? '0%' : !Number.isFinite(rounded) ? 'עלה' :
+                `${diff > 0 ? '+' : '−'}${rounded === 0 ? '<0.1' : lastTimeFormat(rounded)}%`;
+            const a11y = `נפח התרגיל באימונים הקודמים: ${[...older, prev].map(lastTimeFormat).join(', ')} ק״ג. נפח באימון הנוכחי: ${lastTimeFormat(current)} ק״ג. שינוי לעומת האימון הקודם: ${change}`;
             return `<span class="last-time-trend" role="img" aria-label="${escAttr(a11y)}">
-                <span class="last-time-trend-label" aria-hidden="true">נפח · ${vals.length} אימונים</span>
-                <span class="last-time-trend-data" aria-hidden="true">
+                <span class="last-time-trend-label" aria-hidden="true">נפח · לעומת הקודם</span>
+                <span class="last-time-trend-data ${tone}" aria-hidden="true">
                     <bdi dir="ltr" class="last-time-trend-change">${esc(change)}</bdi>
                     <svg class="last-time-spark" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true" focusable="false">
                         <path class="last-time-spark-wash" d="${wash}"/>
@@ -7380,7 +7391,8 @@
                     ? `<bdi dir="ltr">${fmt(detailed ? prev.setLog.length : prev.sets, 1, true)}</bdi> סטים · עד <bdi dir="ltr">${lastTimeFormat(previous.maxWeight)}</bdi> ק״ג`
                     : `<bdi dir="ltr">${lastTimeFormat(previous.totalReps)}</bdi> חזרות בסה״כ`)
                 : 'הצג פירוט';
-            const trend = prev.performed ? renderLastTimeTrend(ex.name) : '';
+            const trend = prev.performed
+                ? `<span class="last-time-trend-slot">${renderLastTimeTrend(ex, prev)}</span>` : '';
             const date = new Date(prev.timestamp);
             const day = Number.isFinite(date.getTime())
                 ? `<time class="last-time-date" datetime="${dayKeyOf(date)}">${esc(lastTimeDateLabel.format(date))}</time>` : '';
@@ -7423,7 +7435,33 @@
             ex.reps = Number(top.reps) || 0;
         }
 
-        function saveSetValue(exIndex, setIndex, field, value) {
+        function paintWorkoutComparison(exIndex, ex) {
+            const card = document.querySelector(`.workout-card[data-ex-index="${exIndex}"]`);
+            if (!card) return false;
+            const trend = card.querySelector('.last-time-trend-slot');
+            if (trend) trend.innerHTML = renderLastTimeTrend(ex, lastPerformedFor(ex.name));
+            const volume = card.querySelector('.perset-vol b');
+            if (volume) volume.textContent = lastTimeFormat(lastTimeMetrics(ex)?.volume ?? null);
+            return true;
+        }
+
+        function previewWorkoutMetric(exIndex, field, value, setIndex) {
+            const ex = getActiveWorkout()?.exercises?.[exIndex];
+            if (!ex || !canLog(ex)) return;
+            // Preview the input without committing or replacing the focused field.
+            const preview = { ...ex };
+            if (setIndex === undefined) {
+                delete preview.setLog;
+                preview[field] = value;
+            } else {
+                const rows = hasSetLog(ex) ? ex.setLog
+                    : Array.from({ length: Math.max(1, ex.sets || 1) }, () => ({ weight: ex.weight, reps: ex.reps }));
+                preview.setLog = rows.map((row, i) => i === setIndex ? { ...row, [field]: value } : row);
+            }
+            paintWorkoutComparison(exIndex, preview);
+        }
+
+        function saveSetValue(exIndex, setIndex, field, input) {
             // Safety net: refuse the write no matter how this was triggered —
             // mirrors the guard on saveManualInputValue/modifyMetric
             if (!isEditingModeActive) {
@@ -7435,13 +7473,14 @@
             if (!ex) return;
             const log = ensureSetLog(ex);
             if (!log[setIndex]) return;
-            const num = parseFloat(value);
+            const num = parseFloat(input.value);
             log[setIndex][field] = Number.isFinite(num) ? num : 0;
+            input.value = log[setIndex][field];
             syncScalarFromSetLog(ex);
             rebuildChangesSummaryReport();
             renderCoachUpdateCard();
             queueSync('/workouts', () => stateWorkouts);
-            renderWeeklyWorkoutDashboard();
+            paintWorkoutComparison(exIndex, ex);
         }
 
         function addSet(exIndex) {
@@ -7485,7 +7524,7 @@
                 const rows = hasSetLog(ex)
                     ? ex.setLog
                     : Array.from({ length: Math.max(1, ex.sets || 1) }, () => ({ weight: ex.weight, reps: ex.reps }));
-                const vol = Math.round(rows.reduce((n, s) => n + (Number(s.weight) || 0) * (Number(s.reps) || 0), 0));
+                const vol = lastTimeFormat(lastTimeMetrics({ setLog: rows })?.volume ?? null);
                 const ed = isEditingModeActive;
                 // The button/lock state is driven by CSS + a live property sync in
                 // toggleEditMode (see there), not baked into this HTML — otherwise
@@ -7498,12 +7537,12 @@
                                 <div class="perset-row">
                                     <span class="perset-idx">סט ${si + 1}</span>
                                     <span class="perset-field">
-                                        <input type="number" step="0.5" class="perset-input" value="${s.weight}" inputmode="decimal" ${ed ? '' : 'readonly'} onclick="guardPerSetInput(this)" onblur="saveSetValue(${index}, ${si}, 'weight', this.value)">
+                                        <input type="number" step="0.5" class="perset-input" value="${s.weight}" inputmode="decimal" ${ed ? '' : 'readonly'} onclick="guardPerSetInput(this)" oninput="previewWorkoutMetric(${index}, 'weight', this.value, ${si})" onblur="saveSetValue(${index}, ${si}, 'weight', this)">
                                         <span class="perset-unit">ק"ג</span>
                                     </span>
                                     <span class="perset-x">×</span>
                                     <span class="perset-field">
-                                        <input type="number" class="perset-input" value="${s.reps}" inputmode="numeric" ${ed ? '' : 'readonly'} onclick="guardPerSetInput(this)" onblur="saveSetValue(${index}, ${si}, 'reps', this.value)">
+                                        <input type="number" class="perset-input" value="${s.reps}" inputmode="numeric" ${ed ? '' : 'readonly'} onclick="guardPerSetInput(this)" oninput="previewWorkoutMetric(${index}, 'reps', this.value, ${si})" onblur="saveSetValue(${index}, ${si}, 'reps', this)">
                                         <span class="perset-unit">חז'</span>
                                     </span>
                                     ${rows.length > 1
@@ -7520,14 +7559,14 @@
                         <div class="inline-stepper ${canLog(ex) ? 'is-editing' : ''}">
                             <span class="stepper-label">משקל</span>
                             <button class="ctrl-btn" onclick="modifyMetric(${index}, 'weight', -0.5)" aria-label="הפחת חצי קילו">−</button>
-                            <input type="number" step="0.5" id="inp-w-${index}" class="inline-edit-input" value="${ex.weight}" inputmode="decimal" onblur="saveManualInputValue(${index}, 'weight', this.value)">
+                            <input type="number" step="0.5" id="inp-w-${index}" class="inline-edit-input" value="${ex.weight}" inputmode="decimal" oninput="previewWorkoutMetric(${index}, 'weight', this.value)" onblur="saveManualInputValue(${index}, 'weight', this.value)">
                             <span class="step-value weight" onclick="enableManualInput('inp-w-${index}')">${ex.weight} <small>ק"ג</small></span>
                             <button class="ctrl-btn" onclick="modifyMetric(${index}, 'weight', 0.5)" aria-label="הוסף חצי קילו">+</button>
                         </div>
                         <div class="inline-stepper ${canLog(ex) ? 'is-editing' : ''}">
                             <span class="stepper-label">חזרות × סטים</span>
                             <button class="ctrl-btn" onclick="modifyMetric(${index}, 'reps', -1)" aria-label="הפחת חזרה">−</button>
-                            <input type="number" id="inp-r-${index}" class="inline-edit-input" value="${ex.reps}" inputmode="numeric" onblur="saveManualInputValue(${index}, 'reps', this.value)">
+                            <input type="number" id="inp-r-${index}" class="inline-edit-input" value="${ex.reps}" inputmode="numeric" oninput="previewWorkoutMetric(${index}, 'reps', this.value)" onblur="saveManualInputValue(${index}, 'reps', this.value)">
                             <span class="step-value reps" onclick="enableManualInput('inp-r-${index}')">${ex.reps}×${ex.sets}</span>
                             <button class="ctrl-btn" onclick="modifyMetric(${index}, 'reps', 1)" aria-label="הוסף חזרה">+</button>
                         </div>
