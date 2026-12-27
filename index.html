@@ -4417,10 +4417,6 @@
         let stopwatchPausedAt = 0;        // Total seconds elapsed when paused
         let stopwatchInterval = null;
         let isStopwatchRunning = false;
-        
-        // Sync state
-        let lastSyncTime = 0;
-        let isSyncing = false;
 
         // ============ ICON SET ============
         // Simple stroke-based line icons (24x24, currentColor) replacing emoji
@@ -5065,7 +5061,6 @@
         // Returns true when something changed and should be written back.
         function migrateWorkoutData(workouts) {
             let changed = false;
-            const today = todayKey();
 
             workouts.forEach(w => {
                 if (!w.id) {
@@ -5688,14 +5683,6 @@
             return workVolume(x.weight, x.reps, x.sets);
         }
 
-        // The heaviest set's estimated 1RM — the one strength number when needed
-        function entryTopE1rm(x) {
-            if (hasSetLog(x)) {
-                return Math.max(0, ...x.setLog.map(s => e1rm(s.weight, s.reps)));
-            }
-            return e1rm(x.weight, x.reps);
-        }
-
         // Trend between two readings. If either side is per-set, compare by total
         // volume (the metric chosen for per-set); otherwise use the metric-wise rule.
         function readingTrend(cur, prev) {
@@ -6072,14 +6059,6 @@
             }
 
             queueSync('/workouts', () => stateWorkouts);
-        }
-
-        // Estimated 1RM (Epley). Used by the existing per-session workout/history trend when you added
-        // weight OR reps.
-        function e1rm(weight, reps) {
-            const w = Number(weight), r = Number(reps);
-            if (!(w > 0) || !(r > 0)) return 0;
-            return w * (1 + r / 30);
         }
 
         // ============ PROGRESS TAB (recorded workouts only) ============
@@ -8164,9 +8143,9 @@
 
 
         function rebuildChangesSummaryReport() {
-            if (stateWorkouts.length === 0) return toggleReportingButtons(false);
+            if (stateWorkouts.length === 0) return;
             const active = getActiveWorkout();
-            if (!active) return toggleReportingButtons(false);
+            if (!active) return;
             let list = [];
 
             // Report what differs from the prescription, not from whatever the
@@ -8182,7 +8161,7 @@
                 }
             });
 
-            if (list.length === 0) return toggleReportingButtons(false);
+            if (list.length === 0) return;
 
             // Format: - [תרגיל] [חזרות]×[סטים] ([משקל])
             let txt = 'היי✨ מצרף עדכונים\n\n';
@@ -8190,15 +8169,6 @@
                 txt += `- ${ex.name} ${ex.reps}×${ex.sets} (${ex.weight})\n`;
             });
 
-            toggleReportingButtons(true);
-
-            // Two different destinations, two different rules: the returned text
-            // goes to WhatsApp verbatim, while the on-screen preview is HTML and
-            // must be escaped first.
-            const box = document.getElementById('changes-view-box');
-            if (box) {
-                box.innerHTML = `<div style="background: var(--accent-wash); border-radius: var(--r-md); padding: 14px; font-size: 13px; line-height: 1.8; white-space: pre-wrap; word-wrap: break-word; -webkit-user-select: text; user-select: text;">${esc(txt).replace(/\n/g, '<br>')}</div>`;
-            }
             return txt;
         }
 
@@ -8259,18 +8229,6 @@
 
         function closeCoachFab() {
             document.getElementById('coach-fab')?.classList.remove('open');
-        }
-
-        function toggleReportingButtons(active) {
-            const mode = active ? 'flex' : 'none';
-            const waBtn = document.getElementById('btn-wa');
-            const cpBtn = document.getElementById('btn-cp');
-            if (waBtn) waBtn.style.display = mode;
-            if (cpBtn) cpBtn.style.display = mode;
-            if (!active) {
-                const box = document.getElementById('changes-view-box');
-                if (box) box.innerHTML = `<div class="empty-state" style="padding:20px 0;">אין שינויים מתועדים</div>`;
-            }
         }
 
         function triggerWhatsAppShare() {
@@ -8549,7 +8507,6 @@
             await Promise.all(BACKUP_PATHS.map(path => drainSync(ctx,path)));
         }
         function setSyncStatus(syncing) {
-            isSyncing = syncing;
             const indicator = document.getElementById('sync-indicator');
             indicator.textContent = syncing ? '⟳ מסנכרן...' : '';
             indicator.classList.toggle('syncing',syncing);
