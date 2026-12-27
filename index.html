@@ -3007,9 +3007,7 @@
         .nav-scrim {
             position: fixed;
             inset: 0;
-            background: rgba(10, 13, 17, 0.5);
-            backdrop-filter: blur(2px);
-            -webkit-backdrop-filter: blur(2px);
+            background: rgba(10, 13, 17, 0.6);
             z-index: 1400;
             opacity: 0;
             visibility: hidden;
@@ -3158,19 +3156,15 @@
 
         .sheet-overlay.active { display: block; }
 
-        /* ============ Glass bottom sheet ============
-           Reserved for things opened rarely — unlike the floating rest timer,
-           which deliberately skips backdrop-filter because it repaints
-           constantly while running (see its own comment). A picker opened for
-           a few seconds can afford a live-blurred backdrop; a ticking clock
-           behind it can't. */
+        /* ============ Bottom sheet ============
+           Opaque surface, solid scrim - the frosted-glass look was removed on
+           request. The floating rest timer stays opaque for the same reason it
+           always did: it repaints every second. */
         .glass-sheet-scrim {
             position: fixed;
             inset: 0;
             z-index: 2400;
-            background: rgba(10, 13, 17, 0.35);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
+            background: rgba(10, 13, 17, 0.6);
             opacity: 0;
             visibility: hidden;
             transition: opacity 0.28s ease, visibility 0.28s;
@@ -3185,9 +3179,7 @@
             max-height: 80vh;
             display: flex;
             flex-direction: column;
-            background: color-mix(in srgb, var(--surface-1) 88%, transparent);
-            backdrop-filter: blur(20px) saturate(1.4);
-            -webkit-backdrop-filter: blur(20px) saturate(1.4);
+            background: var(--surface-1);
             border: 1px solid var(--rule);
             border-bottom: none;
             border-radius: 22px 22px 0 0;
