@@ -3820,6 +3820,27 @@
             .pgn-lift { gap:6px; }
             .pgn-spark { max-width:45px; }
         }
+
+        /* ---- iOS 26+ scroll pocket: keep the masthead sharp ----------------
+           iOS draws a frosted band over the top ~105pt of a Home Screen web app
+           and there is no API for it. WebKit hides that band when a fixed or
+           sticky element at the top of the page gives it a colour to paint
+           behind the status bar. This 12px strip is that element: full width,
+           fixed, opaque in the page colour, and clipped to its (empty) text so
+           it paints nothing at all. The masthead keeps scrolling exactly as it
+           did; nothing is pinned and nothing is covered. */
+        .status-fill {
+            position: fixed;
+            top: 0;
+            inset-inline: 0;
+            height: 12px;
+            background: var(--surface-0);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            pointer-events: none;
+            z-index: 60;
+        }
     </style>
 </head>
 <body>
@@ -3841,6 +3862,7 @@
     </dialog>
 
     <div class="app-viewport">
+        <div class="status-fill" aria-hidden="true"></div>
         
         <div class="content-area">
             <div class="container">
