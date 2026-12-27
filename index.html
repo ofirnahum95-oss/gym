@@ -1444,9 +1444,9 @@
             box-shadow: 0 0 0 3px var(--accent-wash);
         }
 
-        /* The typing field may only surface inside an active edit session */
-        .is-editing .inline-edit-input.active { display: inline-block; }
-        .is-editing .inline-edit-input.active + .step-value { display: none; }
+        /* The typing field is no longer swapped in on tap: it lives inside the
+           readout it edits and is revealed by edit mode alone (see the overlay
+           rules near the stage overrides). */
 
         /* ============ Per-set editor ============ */
         .perset {
@@ -3530,6 +3530,47 @@
             grid-area: 2 / 1 / 3 / 3; width: 100%; min-width: 0;
         }
         .stage .inline-stepper .inline-edit-input { min-height: 40px; }
+
+        /* ============ THE NUMBER IS THE TAP TARGET ============
+           In edit mode the readout carries a real <input> laid over its own box.
+           Tapping the number therefore hits an input, and the browser focuses it
+           natively — the keyboard opens on the first tap, with no focus() call to
+           lose. (The old path swapped a hidden input in on tap and focused it in
+           a requestAnimationFrame; iOS only raises the keyboard for a focus that
+           happens inside the tap's own gesture, so the first tap could only
+           reveal the field.) The field stays fully transparent until focused, so
+           the readout looks exactly as it did before it is tapped. */
+        .is-editing .inline-stepper .step-value { position: relative; }
+        .is-editing .inline-stepper .step-value .inline-edit-input {
+            display: block;
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            min-height: 0;
+            padding: 0;
+            background: transparent;
+            border-color: transparent;
+            color: transparent;
+            caret-color: transparent;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        .is-editing .inline-stepper .step-value .inline-edit-input:focus {
+            background: var(--surface-1);
+            border-color: var(--accent);
+            color: var(--ink);
+            caret-color: var(--accent);
+        }
+        /* The reps tile shows two numbers, so it carries two fields: the sets
+           count on the left and the reps count on the right, the same way the
+           readout draws them. Each opens its own keyboard where it stands, and
+           keeps its own half while focused so the other number stays visible and
+           stays one tap away — a field that grew over its neighbour would make
+           switching between the two take an extra tap. */
+        .is-editing .inline-stepper .step-value.two-fields .inline-edit-input { width: auto; }
+        .is-editing .inline-stepper .step-value.two-fields .inline-edit-input.sets-field { left: 0; right: 50%; }
+        .is-editing .inline-stepper .step-value.two-fields .inline-edit-input.reps-field { left: 50%; right: 0; }
         .stage .inline-stepper .ctrl-btn {
             grid-row: 3; width: 100%; min-width: 0; height: 44px; margin: 0;
         }
@@ -4507,9 +4548,19 @@
             // would miss all of those, since they don't exist yet at this point.
             document.addEventListener('focusin', (e) => {
                 const el = e.target;
-                if (el && el.matches && el.matches('input, textarea')) {
-                    setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100);
-                }
+                if (!el || !el.matches || !el.matches('input, textarea')) return;
+                // Keep the field clear of the keyboard, but never animate it: a
+                // smooth scroll started right after the tap drags the field out
+                // from under the finger (and fights the keyboard's own animation),
+                // so the next tap lands on whatever slid into its place. Scroll
+                // only when the field would actually end up behind the keyboard.
+                setTimeout(() => {
+                    const rect = el.getBoundingClientRect();
+                    const visibleBottom = window.innerHeight - 340;
+                    if (rect.top < 90 || rect.bottom > visibleBottom) {
+                        el.scrollIntoView({ block: 'center' });
+                    }
+                }, 250);
             });
         }
 
@@ -5217,7 +5268,7 @@
             syncBatch([['/workouts', stateWorkouts], ['/activeWorkoutId', activeWorkoutId]]);
         }
 
-        function enableManualInput(elementId) {
+        function enableManualInput(elementId, event) {
             // Locked whenever edit mode is off — קבע means the numbers don't move.
             const idx = parseInt(String(elementId).split('-').pop(), 10);
             if (!canLog(getActiveWorkout()?.exercises?.[idx])) {
@@ -5227,16 +5278,21 @@
             }
             const inputField = document.getElementById(elementId);
             if (!inputField) return;
-            inputField.classList.add('active');
-            // iOS Safari routinely drops focus() when it's called in the same
-            // frame that made the element visible (the 'active' class is what
-            // flips display:none -> inline-block). Waiting one frame lets the
-            // browser finish that layout pass first, so the field opens on the
-            // FIRST tap instead of needing a second one to "catch up".
-            requestAnimationFrame(() => {
-                inputField.focus();
-                inputField.select();
-            });
+            // In edit mode the numbers are already real inputs laid over the
+            // readout, so a tap focuses one natively and the keyboard opens on
+            // that FIRST tap. If the tap landed on a field, that field is the one
+            // to keep: selecting its value is all that is left, and moving focus
+            // to a sibling here would blur the field the tap opened (which is
+            // what made the keyboard appear to need a second tap).
+            const tappedField = event && event.target && event.target.tagName === 'INPUT' ? event.target : null;
+            if (tappedField) {
+                try { tappedField.select(); } catch (e) { /* number inputs reject select() in some browsers */ }
+                return;
+            }
+            // A tap on the tile itself (padding, or a locked card) opens the
+            // field it stands for, inside the tap's own gesture.
+            if (document.activeElement !== inputField) inputField.focus();
+            try { inputField.select(); } catch (e) { /* number inputs reject select() in some browsers */ }
         }
 
         // The per-set fields are real <input readonly> elements rather than the
@@ -5270,8 +5326,14 @@
             // in which case this "unchanged" scalar edit is exactly what should
             // clear it.
             const newVal = field === 'weight' ? numVal : Math.max(1, Math.floor(numVal));
-            if (targetExercise[field] === newVal && !hasSetLog(targetExercise)) {
-                renderWeeklyWorkoutDashboard();
+            // A set count that already matches the rows (or the stored scalar when
+            // there are no rows) is not a change.
+            const setCountMatches = field === 'sets' && targetExercise.sets === newVal &&
+                (!hasSetLog(targetExercise) || targetExercise.setLog.length === newVal);
+            if (setCountMatches || (targetExercise[field] === newVal && !hasSetLog(targetExercise))) {
+                // Nothing changed, so leave the DOM alone. Re-rendering here
+                // rebuilt the card on every blur and destroyed whichever field
+                // the next tap had already focused.
                 return;
             }
 
@@ -5289,13 +5351,31 @@
             // Same reasoning as modifyMetric: a scalar edit must actually take
             // effect even if the exercise still carries a setLog from an earlier
             // per-set session — otherwise every downstream calculation keeps
-            // reading the stale array and quietly ignores this edit.
-            delete targetExercise.setLog;
+            // reading the stale array and quietly ignores this edit. A set count
+            // is the exception: the rows ARE the sets, so the log is resized to
+            // match the number that was typed instead of being thrown away.
+            if (field === 'sets') {
+                const count = Math.max(1, Math.floor(numVal));
+                if (hasSetLog(targetExercise)) {
+                    const log = targetExercise.setLog;
+                    while (log.length < count) log.push({ ...log[log.length - 1] });
+                    while (log.length > count) log.pop();
+                    syncScalarFromSetLog(targetExercise);
+                } else {
+                    targetExercise.sets = count;
+                }
+            } else {
+                delete targetExercise.setLog;
+                if (field === 'weight') targetExercise.weight = numVal;
+                if (field === 'reps') targetExercise.reps = Math.max(1, Math.floor(numVal));
+            }
 
-            if (field === 'weight') targetExercise.weight = numVal;
-            if (field === 'reps') targetExercise.reps = Math.max(1, Math.floor(numVal));
-
-            renderWeeklyWorkoutDashboard();
+            // Only one number changed — repaint that readout in place, the same
+            // way the ± buttons do, instead of rebuilding every card (a rebuild
+            // takes the field the user just tapped with it).
+            const painted = paintMetric(exerciseIndex, field, targetExercise);
+            if (painted) paintWorkoutComparison(exerciseIndex, targetExercise);
+            else renderWeeklyWorkoutDashboard();
             rebuildChangesSummaryReport();
             queueSync('/workouts', () => stateWorkouts);
         }
@@ -5475,22 +5555,29 @@
             queueSync('/workouts', () => stateWorkouts);
         }
 
-        // Rewrites a single readout in place, and keeps the hidden input that
-        // backs it in step so typing afterwards starts from the current value.
+        // Rewrites a single readout in place, and keeps the field that backs it
+        // in step so typing afterwards starts from the current value.
         function paintMetric(exerciseIndex, field, ex) {
-            const inputId = field === 'weight' ? `inp-w-${exerciseIndex}` : `inp-r-${exerciseIndex}`;
+            const inputId = field === 'weight' ? `inp-w-${exerciseIndex}`
+                : field === 'sets' ? `inp-s-${exerciseIndex}` : `inp-r-${exerciseIndex}`;
             const input = document.getElementById(inputId);
             if (!input) return false;
 
-            const valueEl = input.nextElementSibling;
-            if (!valueEl || !valueEl.classList.contains('step-value')) return false;
+            // The field now sits inside the readout it edits (so the number
+            // itself is the tap target), not beside it.
+            const valueEl = input.closest('.step-value');
+            if (!valueEl) return false;
+            // Only the readout text is rewritten — the input that now lives
+            // inside this box must survive the repaint.
+            const textEl = valueEl.querySelector('.step-text');
+            if (!textEl) return false;
 
             if (field === 'weight') {
                 input.value = ex.weight;
-                valueEl.innerHTML = `${ex.weight} <small>ק"ג</small>`;
+                textEl.innerHTML = `${ex.weight} <small>ק"ג</small>`;
             } else {
-                input.value = ex.reps;
-                valueEl.textContent = `${ex.reps}×${ex.sets}`;
+                input.value = field === 'sets' ? ex.sets : ex.reps;
+                textEl.textContent = `${ex.reps}×${ex.sets}`;
             }
 
             animateWeightUpdate(valueEl, null, null);
@@ -7553,15 +7640,13 @@
                         <div class="inline-stepper ${canLog(ex) ? 'is-editing' : ''}">
                             <span class="stepper-label">משקל</span>
                             <button class="ctrl-btn" onclick="modifyMetric(${index}, 'weight', -0.5)" aria-label="הפחת חצי קילו">−</button>
-                            <input type="number" step="0.5" id="inp-w-${index}" class="inline-edit-input" value="${ex.weight}" inputmode="decimal" oninput="previewWorkoutMetric(${index}, 'weight', this.value)" onblur="saveManualInputValue(${index}, 'weight', this.value)">
-                            <span class="step-value weight" onclick="enableManualInput('inp-w-${index}')">${ex.weight} <small>ק"ג</small></span>
+                            <span class="step-value weight" onclick="enableManualInput('inp-w-${index}', event)"><input type="number" step="0.5" id="inp-w-${index}" class="inline-edit-input" aria-label="משקל" value="${ex.weight}" inputmode="decimal" oninput="previewWorkoutMetric(${index}, 'weight', this.value)" onblur="saveManualInputValue(${index}, 'weight', this.value)"><span class="step-text">${ex.weight} <small>ק"ג</small></span></span>
                             <button class="ctrl-btn" onclick="modifyMetric(${index}, 'weight', 0.5)" aria-label="הוסף חצי קילו">+</button>
                         </div>
                         <div class="inline-stepper ${canLog(ex) ? 'is-editing' : ''}">
                             <span class="stepper-label">חזרות × סטים</span>
                             <button class="ctrl-btn" onclick="modifyMetric(${index}, 'reps', -1)" aria-label="הפחת חזרה">−</button>
-                            <input type="number" id="inp-r-${index}" class="inline-edit-input" value="${ex.reps}" inputmode="numeric" oninput="previewWorkoutMetric(${index}, 'reps', this.value)" onblur="saveManualInputValue(${index}, 'reps', this.value)">
-                            <span class="step-value reps" onclick="enableManualInput('inp-r-${index}')">${ex.reps}×${ex.sets}</span>
+                            <span class="step-value reps two-fields" onclick="enableManualInput('inp-r-${index}', event)"><input type="number" id="inp-r-${index}" class="inline-edit-input reps-field" aria-label="חזרות" value="${ex.reps}" inputmode="numeric" oninput="previewWorkoutMetric(${index}, 'reps', this.value)" onblur="saveManualInputValue(${index}, 'reps', this.value)"><input type="number" id="inp-s-${index}" class="inline-edit-input sets-field" aria-label="סטים" value="${ex.sets}" inputmode="numeric" oninput="previewWorkoutMetric(${index}, 'sets', this.value)" onblur="saveManualInputValue(${index}, 'sets', this.value)"><span class="step-text">${ex.reps}×${ex.sets}</span></span>
                             <button class="ctrl-btn" onclick="modifyMetric(${index}, 'reps', 1)" aria-label="הוסף חזרה">+</button>
                         </div>
                     </div>`;
