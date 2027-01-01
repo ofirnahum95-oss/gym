@@ -7007,6 +7007,13 @@
             const session = sessionLog.find(s => s.id === sessionId);
             if (!session) return;
 
+            // What the numbers were before this edit: only a field the edit
+            // actually changed is allowed to follow through to the workout.
+            const before = session.entries.map(e => ({
+                weight: e.weight, reps: e.reps, sets: e.sets,
+                setLog: hasSetLog(e) ? e.setLog.map(s => ({ weight: s.weight, reps: s.reps })) : null
+            }));
+
             session.entries.forEach((e, i) => {
                 if (hasSetLog(e)) {
                     e.setLog.forEach((set, si) => {
@@ -7033,11 +7040,84 @@
 
             editingSessionId = null;
             invalidateIndexes();
+            const mirrored = mirrorSessionEditToWorkout(session, before);
             renderSessionHistory();
             renderHistorySummary();
+            if (mirrored) {
+                // The home screen renders the workout, not the journal — repaint
+                // it so the corrected number is what you see when you go back.
+                renderWeeklyWorkoutDashboard();
+                rebuildChangesSummaryReport();
+                renderCoachUpdateCard();
+                queueSync('/workouts', () => stateWorkouts);
+            }
             triggerHaptic(10);
             displayNativeToast('✅ האימון עודכן');
             queueSync('/sessions', () => sessionLog);
+        }
+
+        // ============ LOG CORRECTIONS REACH THE HOME SCREEN ============
+        // The home screen renders the open workout, and a workout is a separate
+        // record from the journal — a coach paste writes the same numbers into
+        // both. So a weight corrected in the journal left the workout (and with
+        // it the home screen, the volume comparison and the next session) sitting
+        // on the old number, with no way to fix it from the log.
+        // A logged correction now follows through, but only to the workout that is
+        // open today, only for the fields the edit actually changed, and only
+        // while the workout still holds the number the session was logged with:
+        // a deliberate change to the workout is never undone, and older sessions
+        // stay the closed history they are.
+        function mirrorSessionEditToWorkout(session, previous) {
+            const workout = getActiveWorkout();
+            if (!workout || !session || session.workoutId !== workout.id) return false;
+            if (dayKeyOf(session.date) !== todayKey()) return false;
+
+            let changed = false;
+            session.entries.forEach((entry, i) => {
+                const ex = workout.exercises?.find(x => normalizeExerciseName(x.name) === normalizeExerciseName(entry.name));
+                if (!ex) return;
+                const before = previous?.[i] || { weight: entry.planWeight, reps: entry.planReps, sets: entry.planSets };
+                const plan = ex.plan || null;
+
+                const follow = field => {
+                    if (entry[field] === before[field]) return;   // this field wasn't the edit
+                    // Follow only while the workout is still on a number the session
+                    // itself carried: the value from before this edit, or the
+                    // prescription it was logged with. A workout changed on its own
+                    // since then is left exactly as it is.
+                    const stale = [before[field], entry['plan' + field[0].toUpperCase() + field.slice(1)]];
+                    if (!stale.some(v => Number.isFinite(Number(v)) && Number(ex[field]) === Number(v))) return;
+                    ex[field] = entry[field];
+                    if (plan) plan[field] = entry[field];
+                    changed = true;
+                };
+                follow('weight');
+                follow('reps');
+                follow('sets');
+
+                // A corrected set list replaces the workout's copy only while the
+                // workout has no set list of its own.
+                if (hasSetLog(entry) && !hasSetLog(ex) && !hasSetLog(plan) &&
+                    JSON.stringify(entry.setLog) !== JSON.stringify(before.setLog || null)) {
+                    ex.setLog = entry.setLog.map(s => ({ weight: s.weight, reps: s.reps }));
+                    if (plan) plan.setLog = ex.setLog.map(s => ({ weight: s.weight, reps: s.reps }));
+                    syncScalarFromSetLog(ex);
+                    changed = true;
+                }
+            });
+            return changed;
+        }
+
+        // The same repair, once at boot: a correction saved before this existed
+        // is still in the journal with the workout behind it.
+        function repairTodaySessionFromLog() {
+            const workout = getActiveWorkout();
+            if (!workout) return false;
+            let changed = false;
+            sessionLog
+                .filter(s => s.workoutId === workout.id && dayKeyOf(s.date) === todayKey())
+                .forEach(s => { if (mirrorSessionEditToWorkout(s, null)) changed = true; });
+            return changed;
         }
 
         function renderSessionHistory() {
@@ -8945,6 +9025,10 @@
                 if (mode === 'list' || mode === 'stage') viewMode = mode;
             } catch (e) { /* optional preferences */ }
             ctx.loaded = true;
+            // A log correction saved before the follow-through existed still has
+            // the workout behind it; repair it once, then it never fires again.
+            if (ctx.locked && !ctx.corrupt && !ctx.storageError && !ctx.entries['/workouts'] &&
+                repairTodaySessionFromLog()) queueSync('/workouts', () => stateWorkouts);
             setEditorLocked(!ctx.locked || ctx.storageError);
             // A missing record may have been deleted. Recovery always requires a choice.
             ctx.recoveryAvailable = ctx.locked && !ctx.storageError && ['/workouts','/sessions'].every(p => snapshots[p]?.etag && !ctx.entries[p]) &&
